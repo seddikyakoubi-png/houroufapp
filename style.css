@@ -2803,3 +2803,39 @@ body.tour-on .kid-buddy { display: none; }
 .kid-av img { width: 100%; height: 100%; border-radius: 50%; display: block; }
 .kid-pic-remove { display: block; margin: 0 auto 10px; }
 @media (max-width: 480px) { .kid-buddy { width: 64px; height: 64px; right: 10px; bottom: 10px; } }
+
+/* =====================================================================
+   🎨 MENU ÉLÈVE — un cercle de couleur par fonction, pour la reconnaître d'un coup d'œil
+   ===================================================================== */
+#screen-menu #tab-btn-learn     { --tc: #FF6B6B; }
+#screen-menu #tab-btn-harakat   { --tc: #4D96FF; }
+#screen-menu #tab-btn-quiz      { --tc: #F5A623; }
+#screen-menu #tab-btn-games     { --tc: #9B5DE5; }
+#screen-menu #tab-btn-trace     { --tc: #2BB673; }
+#screen-menu #tab-btn-exercises { --tc: #00A6C8; }
+#screen-menu #tab-btn-vocab     { --tc: #F15BB5; }
+#screen-menu #tab-btn-quran     { --tc: #1E9E6A; }
+#screen-menu .tab-btn { display: inline-flex; align-items: center; gap: 8px; border-radius: 14px 14px 0 0; }
+#screen-menu .tab-btn .tab-label { display: inline-flex; align-items: center; gap: 8px; }
+#screen-menu .tab-dot {
+    display: inline-flex; align-items: center; justify-content: center; flex: none;
+    width: 40px; height: 40px; border-radius: 50%; font-size: 21px; line-height: 1;
+    background: var(--tc, #ccc); box-shadow: 0 3px 8px rgba(0,0,0,.18); border: 3px solid #fff;
+}
+#screen-menu .tab-btn.active { color: var(--tc, var(--primary)); border-bottom-color: var(--tc, var(--primary));
+    background: color-mix(in srgb, var(--tc, #888) 12%, white); }
+#screen-menu .tab-btn.active .tab-dot { transform: scale(1.12); box-shadow: 0 0 0 3px var(--tc), 0 4px 10px rgba(0,0,0,.2); }
+@media (max-width: 480px) { #screen-menu .tab-dot { width: 34px; height: 34px; font-size: 18px; } }
+/* Toutes les fonctions visibles d'un coup : plus de barre de défilement */
+#screen-menu .tabs { flex-wrap: wrap; justify-content: center; overflow-x: visible; row-gap: 4px; }
+@media (max-width: 700px) {
+    #screen-menu .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 6px 6px 0; }
+    #screen-menu .tab-btn { flex-direction: column; justify-content: flex-start; white-space: normal; padding: 8px 2px 6px !important;
+        font-size: 12.5px !important; line-height: 1.25; border-radius: 14px; }
+    #screen-menu .tab-btn .tab-label { flex-direction: column; gap: 4px; text-align: center; }
+    #screen-menu .tab-btn .notif-badge { position: absolute; }
+}
+@media (max-width: 700px) {
+    #screen-menu .tab-sep { display: none; }
+    #screen-menu .tab-btn bdi { font-weight: 600; opacity: .85; }
+}

@@ -291,7 +291,7 @@ const FEATURE_I18N = {
     "tab-btn-quiz":       { emoji:"🎯", ar:"اختبار", fr:"Quiz",             nl:"Quiz",             en:"Quiz",        es:"Cuestionario" },
     "tab-btn-trace":      { emoji:"✏️", ar:"أتتبع",  fr:"Tracé",            nl:"Natrekken",        en:"Tracing",     es:"Trazado" },
     "tab-btn-exercises":  { emoji:"📋", ar:"تمارين", fr:"Exercices",        nl:"Oefeningen",       en:"Exercises",   es:"Ejercicios" },
-    "tab-btn-vocab":      { emoji:"📖", ar:"مفردات", fr:"Vocabulaire",      nl:"Woordenschat",     en:"Vocabulary",  es:"Vocabulario" },
+    "tab-btn-vocab":      { emoji:"🗂️", ar:"مفردات", fr:"Vocabulaire",      nl:"Woordenschat",     en:"Vocabulary",  es:"Vocabulario" },
     "tab-btn-quran":      { emoji:"🕌", ar:"القرآن", fr:"Coran",            nl:"Koran",            en:"Quran",       es:"Corán" },
     // Onglets professeur (arabe + langue choisie, base FR si aucune langue)
     "t-tab-btn-students":    { emoji:"👥", ar:"الطلاب",     fr:"Élèves",           nl:"Leerlingen",       en:"Students",    es:"Alumnos" },
@@ -668,9 +668,9 @@ function applyFeatureTranslations(uiLang) {
         const el = document.getElementById(id);
         const labelSpan = el ? el.querySelector(".tab-label") : null;
         if (!labelSpan) return;
-        const prefix = data.emoji ? data.emoji + " " : "";
+        const prefix = data.emoji ? `<span class="tab-dot">${data.emoji}</span> ` : "";
         labelSpan.innerHTML = uiLang && data[uiLang]
-            ? `${prefix}${data.ar} / <bdi>${data[uiLang]}</bdi>`
+            ? `${prefix}${data.ar}<span class="tab-sep"> / </span><bdi>${data[uiLang]}</bdi>`
             : `${prefix}${data.ar}`;
     });
     applyPlaceholderTranslations();
