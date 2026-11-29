@@ -4213,10 +4213,19 @@ function gameRollover() {
 
 function initGame(data) {
     if (currentRole !== "student") { _game = window._game = null; renderGameBar(); return; }
+    // Retour au menu (après une lettre, un quiz…) : on garde l'état du jeu en mémoire, qui est le plus récent.
+    // Sinon, la copie relue dans la base (pas encore à jour) effaçait les étoiles qu'on venait de gagner.
+    if (_game && _game._owner === currentUser) {
+        _game.learned = data.learned?.length || 0;
+        _game.hk = gameCatMastered(data);
+        gameRollover(); gameCheckBadges(false); renderGameBar(); gameSave();
+        return;
+    }
     const g = Object.assign({ xp: 0, day: "", dayXp: 0, dayListen: 0, lastGoalDay: "", streak: 0, best: 0, ch: null, badges: [],
                               c: {}, hk: {}, learned: 0 }, data.game || {});
     g.c = Object.assign({ quizzes: 0, perfect: 0, series: 0, compare: 0, words: 0, challenges: 0 }, g.c || {});
     _game = window._game = g;
+    Object.defineProperty(g, "_owner", { value: currentUser, enumerable: false, writable: true }); // jamais enregistré
     g.learned = data.learned?.length || 0;
     g.hk = gameCatMastered(data);
     gameRollover();
