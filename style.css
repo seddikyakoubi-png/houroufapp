@@ -2874,3 +2874,26 @@ body.tour-on .kid-buddy { display: none; }
 }
 .gb-champ .gb-bubble { top: 10px; left: auto; right: 12px; }
 @media (max-width: 560px) { .gb-scene { max-width: 250px; } }
+
+/* 🏆 Tableau du champion en GRAND : c'est ce que l'enfant regarde le plus */
+.game-bar.gb-champ { padding: 14px 16px; gap: 18px; border-width: 3px; border-radius: 24px; }
+.gb-champ .gb-scene { width: min(46%, 360px); border-width: 4px; border-radius: 20px; }
+.gb-champ .gb-kg { font-size: 52px; letter-spacing: -1px; }
+.gb-champ .gb-ok { font-size: 20px; }
+.gb-champ .gb-champ-head { font-size: 24px; gap: 12px; }
+.gb-champ .gb-vs { font-size: 26px; }
+.gb-champ .gb-bar { height: 18px; border-radius: 10px; border-width: 2px; margin: 6px 0; }
+.gb-champ .gb-bar span { border-radius: 10px; }
+.gb-champ .gb-steps { font-size: 16px; }
+.gb-champ .gb-champ-sub { font-size: 18px; }
+.gb-champ .gb-pills { gap: 8px; margin-top: 8px; }
+.gb-champ .gb-chip { font-size: 20px; padding: 6px 14px; border-radius: 18px; }
+@media (max-width: 560px) {
+    .gb-champ .gb-scene { width: 100%; max-width: 300px; }
+    .gb-champ .gb-kg { font-size: 46px; }
+    .gb-champ .gb-champ-head { font-size: 20px; justify-content: center; }
+    .gb-champ .gb-steps { font-size: 14px; }
+    .gb-champ .gb-champ-sub { font-size: 16px; text-align: center; }
+    .gb-champ .gb-pills { justify-content: center; }
+    .gb-champ .gb-chip { font-size: 18px; padding: 5px 11px; }
+}

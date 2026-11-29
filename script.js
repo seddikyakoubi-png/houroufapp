@@ -9310,6 +9310,7 @@ Object.assign(DYNAMIC_I18N, {
 //  dans la façon de les gagner, ni dans les plafonds quotidiens.
 // ============================================================
 const CHAMP_MEDALS = [[50, "🥉"], [100, "🥈"], [150, "🥇"], [200, "🏆"], [250, "👑"]];
+const CHAMP_MINI = [30, 40];                                              // petites fêtes avant la 1re médaille
 const champKg = xp => 20 + 2.5 * Math.floor((xp || 0) / 20);           // +2,5 kg toutes les 20 ⭐
 const champKgTxt = kg => String(kg).replace(".", ",");
 const champXpFor = kg => (kg - 20) / 2.5 * 20;
@@ -9334,6 +9335,7 @@ function champAfterXp(xpBefore, xpAfter) {
     if (m === "lift") {
         const a = champKg(xpBefore), b = champKg(xpAfter);
         CHAMP_MEDALS.forEach(([kg, e]) => { if (a < kg && b >= kg) gameCelebrate(e, `${kg} kg !`, bi("رفعت وزنًا جديدًا! أنت بطل", "champMedal")); });
+        CHAMP_MINI.forEach(kg => { if (a < kg && b >= kg) gameCelebrate("💪", `${kg} kg !`, bi("أحسنت! أنت تصبح أقوى", "champMini")); });
     } else {
         const a = champDuel(xpBefore), b = champDuel(xpAfter);
         if (b.wins > a.wins) gameCelebrate("🤺", bi("فزت في المبارزة!", "champDuelWon"), `${bi("الخصم", "champOpp")} ${b.wins} 🙇 · ${bi("خصم جديد أقوى ينتظرك", "champNextOpp")}`);
@@ -9395,7 +9397,7 @@ function champBarHtml() {
         const lo = prev ? prev[0] : 20;
         pct = next ? Math.round((kg - lo) / (next[0] - lo) * 100) : 100;
         scene = liftSvg(kg, anim);
-        head = `<span class="gb-kg" dir="ltr">${champKgTxt(kg)} kg</span> <span class="gb-ok">✓ <bdi>${bi("نجح!", "champOk")}</bdi></span>`;
+        head = `<span class="gb-kg" dir="ltr">${champKgTxt(kg)} kg</span> <span class="gb-ok">✓ ${champN("نجح!", "champOk", "")}</span>`;
         sub = next ? `${next[1]} ${next[0]} kg : ⭐ ${champXpFor(next[0]) - g.xp}` : `👑 ${bi("أسطورة!", "champLegend")}`;
         steps = `<div class="gb-steps">${CHAMP_MEDALS.slice(0, 4).map(([k, e]) => `<span class="${kg >= k ? "on" : ""}">${e} ${k}</span>`).join("")}</div>`;
         extra = `🏋️ ${champKgTxt(kg)} kg`;
@@ -9462,6 +9464,7 @@ Object.assign(DYNAMIC_I18N, {
     champPet:     { fr:"Le compagnon", nl:"Het maatje", en:"The buddy", es:"El compañero" },
     champPetSub:  { fr:"Il grandit à chaque niveau", nl:"Het groeit bij elk niveau", en:"It grows at every level", es:"Crece en cada nivel" },
     champOk:      { fr:"réussi !", nl:"gelukt!", en:"lifted!", es:"¡logrado!" },
+    champMini:    { fr:"Bravo ! Tu deviens plus fort", nl:"Goed zo! Je wordt sterker", en:"Well done! You're getting stronger", es:"¡Bravo! Te vuelves más fuerte" },
     champMedal:   { fr:"Nouveau poids soulevé ! Tu es un champion", nl:"Nieuw gewicht getild! Je bent een kampioen", en:"New weight lifted! You're a champion", es:"¡Nuevo peso levantado! Eres un campeón" },
     champLegend:  { fr:"Légende !", nl:"Legende!", en:"Legend!", es:"¡Leyenda!" },
     champYou:     { fr:"Toi", nl:"Jij", en:"You", es:"Tú" },
