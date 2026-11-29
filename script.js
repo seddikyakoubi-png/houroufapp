@@ -4280,7 +4280,9 @@ function gameEvent(type, info = {}) {
 
 function gameAddXp(n) {
     const g = _game, before = gameLevel(g.xp), today = todayLocalIso();
+    const champBefore = g.xp;
     g.xp += n; g.dayXp += n;
+    champAfterXp(champBefore, g.xp);
     gameToast(`+${n} ⭐`);
     kidBuddyCheer();
     if (g.ch && g.ch.id === "xp40" && !g.ch.done) g.ch.n = g.dayXp;
@@ -4292,7 +4294,8 @@ function gameAddXp(n) {
         gameCelebrate("🔥", bi("هدف اليوم تحقّق!", "gGoalDone"), `🔥 ${g.streak} ${bi("أيام متتالية", "gStreak")}`);
     }
     const after = gameLevel(g.xp);
-    if (after > before) gameCelebrate(gameMascotAt(after - 1), `${bi("المستوى", "gLevel")} ${after} !`, `${bi("مستوى جديد! رفيقك كبر", "gLevelUp")} — ${gameTitle(after)}`);
+    if (after > before) gameCelebrate(champMode() === "pet" ? gameMascotAt(after - 1) : champEmoji(g), `${bi("المستوى", "gLevel")} ${after} !`,
+        champMode() === "pet" ? `${bi("مستوى جديد! رفيقك كبر", "gLevelUp")} — ${gameTitle(after)}` : gameTitle(after));
 }
 function gameCheckChallenge() {
     const g = _game, def = GAME_CHALLENGES.find(c => c.id === g.ch?.id);
@@ -4330,7 +4333,7 @@ function renderGameBar() {
     const def = gameChallengeDef();
     const chPct = def ? Math.min(100, Math.round(g.ch.n / def.target * 100)) : 0;
     bar.innerHTML = `
-    <div class="game-bar">
+    ${champMode() !== "pet" ? champBarHtml() : `<div class="game-bar">
         <button class="gb-mascot" onclick="gameMascotTalk()" title="${gameTitle(lv)}"><span id="gb-mascot-emoji">${gameMascotAt(lv - 1)}</span></button>
         <div class="gb-main">
             <div class="gb-level">${bi("المستوى", "gLevel")} ${lv} · ${gameTitle(lv)}</div>
@@ -4340,11 +4343,11 @@ function renderGameBar() {
         <div class="gb-chips">
             <button class="gb-chip ${g.lastGoalDay === todayLocalIso() ? "gb-fire-on" : ""}" onclick="openGameHowTo()" title="${bi("أيام متتالية", "gStreak")}">🔥 ${g.streak}</button>
             <button class="gb-chip" onclick="openGameBadges()" title="${bi("أوسمتي", "gBadges")}">🏅 ${g.badges.length}</button>
-            <button class="gb-chip gb-pet ${g.pet ? "" : "gb-pet-new"}" onclick="openPetPicker()" title="${bi("اختر رفيقك", "petChoose")}">🐾</button>
+            <button class="gb-chip gb-pet ${g.champ ? "" : "gb-pet-new"}" onclick="openPetPicker()" title="${bi("اختر بطلك", "champChoose")}">🏆</button>
             <button class="gb-chip gb-tour" onclick="openTourMenu()" title="${bi("كيف تعمل؟", "tourHelp")}">🎬</button>
         </div>
         <div id="gb-bubble" class="gb-bubble hidden"></div>
-    </div>
+    </div>`}
     <div class="gb-goals">
         <button class="gb-goal" onclick="openGameHowTo()">
             <span class="gb-goal-label">⭐ ${bi("هدف اليوم", "gGoal")}</span>
@@ -4465,7 +4468,8 @@ window.openGameHowTo = () => {
 function gameSummaryHtml(data) {
     const g = data?.game; if (!g || !g.xp) return "";
     const alive = g.lastGoalDay === todayLocalIso() || g.lastGoalDay === gameYesterday();
-    return ` <span class="gb-mini">${gameMascotAt(gameLevel(g.xp) - 1, g)} ${gameLevel(g.xp)}${alive && g.streak ? ` · 🔥${g.streak}` : ""}</span>`;
+    const m = champMode(g), champ = m === "lift" ? ` · 🏋️ ${champKgTxt(champKg(g.xp))} kg` : m === "duel" ? ` · 🤺 ${champDuel(g.xp).wins} ⚔️` : "";
+    return ` <span class="gb-mini">${m === "pet" ? gameMascotAt(gameLevel(g.xp) - 1, g) : champEmoji(g)} ${gameLevel(g.xp)}${champ}${alive && g.streak ? ` · 🔥${g.streak}` : ""}</span>`;
 }
 
 // ============================================================
@@ -8983,7 +8987,7 @@ Object.assign(DYNAMIC_I18N, {
     gFound:     { fr:"bonnes réponses", nl:"goede antwoorden", en:"right answers", es:"respuestas correctas" },
     gCapReached:{ fr:"Tu as gagné toutes les étoiles des jeux pour aujourd'hui. Continue avec les leçons !", nl:"Je hebt vandaag alle spelsterren verdiend. Ga verder met de lessen!", en:"You've earned all today's game stars. Keep going with the lessons!", es:"Has ganado todas las estrellas de juegos de hoy. ¡Sigue con las lecciones!" },
 });
-window.openPetPicker = () => {
+window.openPetGrid = () => {
     if (!_game) return;
     const g = _game, lv = gameLevel(g.xp), cur = g.pet || "bird";
     gameOpenSheet(`<h2>🐾 ${biH("اختر رفيقك", "petChoose")}</h2>
@@ -8997,7 +9001,7 @@ window.openPetPicker = () => {
 };
 window.choosePet = (k) => {
     if (!_game || !GAME_PETS[k]) return;
-    _game.pet = k; gameSave(); renderGameBar();
+    _game.pet = k; _game.champ = "pet"; gameSave(); renderGameBar();
     document.querySelectorAll(".gb-modal-bg").forEach(m => m.remove());
     gameSound("win");
     setTimeout(() => gameSay(`${gameMascotAt(gameLevel(_game.xp) - 1)} ${biH("رفيقك الجديد!", "petHello")}`), 150);
@@ -9071,7 +9075,7 @@ function gamesEnd(score, total, bonus, extra) {
         <div class="ge-emoji">${pct >= .9 ? "🏆" : pct >= .6 ? "🌟" : "💪"}</div>
         <h2>${biH("أحسنت!", "gWellDone")}</h2>
         <p class="ge-score">${extra}</p>
-        ${_game ? `<p class="ge-pet">${gameMascotAt(gameLevel(_game.xp) - 1)}</p>` : ""}
+        ${_game ? `<p class="ge-pet">${champMode() === "pet" ? gameMascotAt(gameLevel(_game.xp) - 1) : champEmoji(_game)}</p>` : ""}
         ${capped ? `<p class="ge-cap">${biH("ربحت كلّ نجوم الألعاب لهذا اليوم. واصل مع الدروس!", "gCapReached")}</p>` : ""}
         <div class="ge-btns">
             <button class="btn-primary" onclick="${BAL.last ? "balloonsStart()" : `memoryStart(${MEM.pairs})`}">🔄 ${biH("العب مرة أخرى", "gPlayAgain")}</button>
@@ -9296,4 +9300,177 @@ Object.assign(DYNAMIC_I18N, {
     kidPicSub:    { fr: "Elle t'accompagne pendant que tu apprends et t'applaudit à chaque étoile", nl: "Ze vergezelt je tijdens het leren en applaudisseert bij elke ster", en: "It stays with you while you learn and cheers at every star", es: "Te acompaña mientras aprendes y te aplaude en cada estrella" },
     kidPicDevice: { fr: "Une photo de mon appareil", nl: "Een foto van mijn toestel", en: "A photo from my device", es: "Una foto de mi dispositivo" },
     kidPicOr:     { fr: "ou choisis une image", nl: "of kies een afbeelding", en: "or pick a picture", es: "o elige una imagen" },
+});
+
+
+// ============================================================
+//  🏆 MON CHAMPION : l'élève choisit son univers
+//  🏋️ l'haltérophile (le poids monte avec les étoiles) · 🤺 le duel d'escrime (5 ⭐ = 1 touche)
+//  · 🥚 le compagnon (l'univers d'origine). Les étoiles restent la seule monnaie : rien ne change
+//  dans la façon de les gagner, ni dans les plafonds quotidiens.
+// ============================================================
+const CHAMP_MEDALS = [[50, "🥉"], [100, "🥈"], [150, "🥇"], [200, "🏆"], [250, "👑"]];
+const champKg = xp => 20 + 2.5 * Math.floor((xp || 0) / 20);           // +2,5 kg toutes les 20 ⭐
+const champKgTxt = kg => String(kg).replace(".", ",");
+const champXpFor = kg => (kg - 20) / 2.5 * 20;
+const CHAMP_TOUCH_XP = 5;                                                 // 5 ⭐ = 1 touche
+function champDuel(xp) {
+    let t = Math.floor((xp || 0) / CHAMP_TOUCH_XP), n = 1;
+    for (;;) { const need = Math.min(10 + 2 * (n - 1), 20); if (t < need) return { opp: n, need, hit: t, wins: n - 1 }; t -= need; n++; }
+}
+const DUEL_COLORS = ["#7B1FA2", "#E53935", "#1E88E5", "#2E7D32", "#F57C00", "#00838F", "#5D4037", "#C2185B"];
+const champMode = (g = _game) => (g?.champ === "lift" || g?.champ === "duel") ? g.champ : "pet";
+const champEmoji = (g = _game) => champMode(g) === "lift" ? "🏋️" : champMode(g) === "duel" ? "🤺" : gameMascotAt(gameLevel(g?.xp || 0) - 1, g);
+let _champAnim = false;
+// Texte arabe avec un nombre + sa traduction, chaque partie isolée (pas de mélange de sens d'écriture)
+function champN(ar, key, n) {
+    const tr = currentUILang && DYNAMIC_I18N[key]?.[currentUILang];
+    return `<bdi dir="rtl">${ar.replace("{n}", n)}</bdi>${tr ? ` · <bdi dir="ltr">${tr.replace("{n}", n)}</bdi>` : ""}`;
+}
+
+function champAfterXp(xpBefore, xpAfter) {
+    const m = champMode(); if (m === "pet") return;
+    _champAnim = true;
+    if (m === "lift") {
+        const a = champKg(xpBefore), b = champKg(xpAfter);
+        CHAMP_MEDALS.forEach(([kg, e]) => { if (a < kg && b >= kg) gameCelebrate(e, `${kg} kg !`, bi("رفعت وزنًا جديدًا! أنت بطل", "champMedal")); });
+    } else {
+        const a = champDuel(xpBefore), b = champDuel(xpAfter);
+        if (b.wins > a.wins) gameCelebrate("🤺", bi("فزت في المبارزة!", "champDuelWon"), `${bi("الخصم", "champOpp")} ${b.wins} 🙇 · ${bi("خصم جديد أقوى ينتظرك", "champNextOpp")}`);
+    }
+}
+
+// --- Dessins ---
+function liftSvg(kg, anim) {
+    const n = Math.min(5, 1 + Math.floor((kg - 20) / 40)), cols = ["#E53935", "#1E88E5", "#43A047", "#F5A623", "#7B1FA2"];
+    let plates = "";
+    for (let i = 0; i < n; i++) {
+        const h = 60 - i * 8, w = 15 - i, xl = 92 + i * 17, xr = 308 - i * 17 - w;
+        plates += `<rect x="${xl}" y="${64 - h / 2}" width="${w}" height="${h}" rx="4" fill="${cols[i]}"/><rect x="${xr}" y="${64 - h / 2}" width="${w}" height="${h}" rx="4" fill="${cols[i]}"/>`;
+    }
+    const up = anim ? `<animateTransform attributeName="transform" type="translate" values="0 52;0 52;0 0" keyTimes="0;.35;1" dur=".9s" fill="freeze"/>` : "";
+    const arm = (x2) => `<line x1="${x2 < 200 ? 182 : 218}" y1="112" x2="${x2}" y2="68" stroke="#E8B48A" stroke-width="13" stroke-linecap="round">${anim ? `<animate attributeName="y2" values="120;120;68" keyTimes="0;.35;1" dur=".9s" fill="freeze"/>` : ""}</line>`;
+    return `<svg viewBox="0 0 400 250" class="champ-svg" aria-hidden="true">
+        <rect x="0" y="222" width="400" height="28" rx="6" fill="#C9A27E"/><rect x="110" y="214" width="180" height="10" rx="4" fill="#8B5E3C"/>
+        <path d="M180 212 L188 165 M220 212 L212 165" stroke="#3D348B" stroke-width="16" stroke-linecap="round"/>
+        <rect x="176" y="100" width="48" height="72" rx="20" fill="#F5A623"/>
+        <text x="200" y="145" text-anchor="middle" font-size="22" font-weight="800" fill="#fff">ح</text>
+        ${arm(150)}${arm(250)}
+        <circle cx="200" cy="80" r="22" fill="#E8B48A"/><circle cx="192" cy="78" r="3" fill="#2B2560"/><circle cx="208" cy="78" r="3" fill="#2B2560"/>
+        <path d="M190 89 Q200 97 210 89" stroke="#2B2560" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M178 70 Q200 48 222 70" fill="#3D348B"/>
+        <g>${up}<rect x="70" y="60" width="260" height="8" rx="4" fill="#666"/>${plates}</g>
+        ${anim ? `<text x="200" y="30" text-anchor="middle" font-size="28" opacity="0">✨<animate attributeName="opacity" values="0;0;1;0" keyTimes="0;.6;.8;1" dur="1.6s" fill="freeze"/></text><text x="340" y="135" font-size="34" opacity="0">💪<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;.6;.75;.9;1" dur="1.8s" fill="freeze"/></text>` : ""}
+    </svg>`;
+}
+function duelSvg(d, anim) {
+    const c = DUEL_COLORS[(d.opp - 1) % DUEL_COLORS.length];
+    const lunge = anim ? `<animateTransform attributeName="transform" type="translate" values="-34 0;-34 0;8 0;0 0" keyTimes="0;.3;.55;1" dur=".9s" fill="freeze"/>` : "";
+    return `<svg viewBox="0 0 400 250" class="champ-svg" aria-hidden="true">
+        <rect x="0" y="222" width="400" height="28" rx="6" fill="#B9C3D6"/><rect x="20" y="214" width="360" height="8" rx="3" fill="#7E8AA3"/>
+        <g>${lunge}
+            <path d="M95 212 L112 168 M140 212 L128 168" stroke="#3D348B" stroke-width="14" stroke-linecap="round"/>
+            <rect x="102" y="110" width="40" height="64" rx="16" fill="#fff" stroke="#3D348B" stroke-width="3"/>
+            <text x="122" y="150" text-anchor="middle" font-size="20" font-weight="800" fill="#F5A623">ح</text>
+            <circle cx="124" cy="92" r="19" fill="#4D4D66"/><path d="M110 86 h28 M110 93 h28 M110 100 h26" stroke="#9aa" stroke-width="2"/>
+            <path d="M140 124 L190 120" stroke="#3D348B" stroke-width="10" stroke-linecap="round"/><path d="M190 120 L262 112" stroke="#C0C0C0" stroke-width="4" stroke-linecap="round"/>
+            <path d="M104 124 L82 100" stroke="#3D348B" stroke-width="10" stroke-linecap="round"/>
+        </g>
+        <g>
+            <path d="M300 212 L290 168 M325 212 L318 168" stroke="${c}" stroke-width="14" stroke-linecap="round"/>
+            <rect x="284" y="110" width="40" height="64" rx="16" fill="#fff" stroke="${c}" stroke-width="3"/>
+            <circle cx="302" cy="92" r="19" fill="#4D4D66"/><path d="M288 86 h28 M288 93 h28 M290 100 h26" stroke="#9aa" stroke-width="2"/>
+            <path d="M286 130 L250 150 L222 170" stroke="#C0C0C0" stroke-width="4" stroke-linecap="round" fill="none"/>
+            <text x="304" y="158" text-anchor="middle" font-size="18" font-weight="800" fill="${c}">${d.opp}</text>
+        </g>
+        ${anim ? `<text x="250" y="104" font-size="32" opacity="0">💥<animate attributeName="opacity" values="0;0;1;0" keyTimes="0;.45;.6;1" dur="1.4s" fill="freeze"/></text>` : ""}
+    </svg>`;
+}
+
+function champBarHtml() {
+    const g = _game, m = champMode(), anim = _champAnim, lv = gameLevel(g.xp);
+    _champAnim = false;
+    let scene, head, pct, sub, steps = "", extra;
+    if (m === "lift") {
+        const kg = champKg(g.xp), next = CHAMP_MEDALS.find(([k]) => k > kg), prev = [...CHAMP_MEDALS].reverse().find(([k]) => k <= kg);
+        const lo = prev ? prev[0] : 20;
+        pct = next ? Math.round((kg - lo) / (next[0] - lo) * 100) : 100;
+        scene = liftSvg(kg, anim);
+        head = `<span class="gb-kg" dir="ltr">${champKgTxt(kg)} kg</span> <span class="gb-ok">✓ <bdi>${bi("نجح!", "champOk")}</bdi></span>`;
+        sub = next ? `${next[1]} ${next[0]} kg : ⭐ ${champXpFor(next[0]) - g.xp}` : `👑 ${bi("أسطورة!", "champLegend")}`;
+        steps = `<div class="gb-steps">${CHAMP_MEDALS.slice(0, 4).map(([k, e]) => `<span class="${kg >= k ? "on" : ""}">${e} ${k}</span>`).join("")}</div>`;
+        extra = `🏋️ ${champKgTxt(kg)} kg`;
+    } else {
+        const d = champDuel(g.xp), left = d.need - d.hit, col = DUEL_COLORS[(d.opp - 1) % DUEL_COLORS.length];
+        pct = Math.round(left / d.need * 100);
+        scene = duelSvg(d, anim);
+        head = `<span>🧒 <bdi>${bi("أنت", "champYou")}</bdi></span> <span class="gb-vs">⚔️</span> <span style="color:${col}">${champN("الخصم {n}", "champOppN", d.opp)}</span>`;
+        sub = champN("بقيت {n} لمسات للفوز", "champLeftN", left);
+        extra = `⚔️ ${d.wins}`;
+    }
+    return `<div class="game-bar gb-champ gb-champ-${m}">
+        <button class="gb-scene" onclick="gameMascotTalk()" title="${bi("المستوى", "gLevel")} ${lv} · ${gameTitle(lv)}">${scene}<span id="gb-mascot-emoji"></span></button>
+        <div class="gb-main">
+            <div class="gb-champ-head">${head}</div>
+            <div class="gb-bar ${m === "duel" ? "gb-bar-duel" : ""}"><span style="width:${pct}%"></span></div>
+            ${steps}
+            <div class="gb-champ-sub">${sub}</div>
+            <div class="gb-pills">
+                <button class="gb-chip" onclick="openGameHowTo()">⭐ ${g.xp}</button>
+                <button class="gb-chip ${g.lastGoalDay === todayLocalIso() ? "gb-fire-on" : ""}" onclick="openGameHowTo()" title="${bi("أيام متتالية", "gStreak")}">🔥 ${g.streak}</button>
+                <button class="gb-chip" onclick="openGameBadges()" title="${bi("أوسمتي", "gBadges")}">🏅 ${g.badges.length}</button>
+                <span class="gb-chip gb-chip-info">${extra}</span>
+                <button class="gb-chip gb-pet" onclick="openPetPicker()" title="${bi("اختر بطلك", "champChoose")}">🏆</button>
+                <button class="gb-chip gb-tour" onclick="openTourMenu()" title="${bi("كيف تعمل؟", "tourHelp")}">🎬</button>
+            </div>
+        </div>
+        <div id="gb-bubble" class="gb-bubble hidden"></div>
+    </div>`;
+}
+
+window.openPetPicker = () => {
+    if (!_game) return;
+    const cur = champMode(), lv = gameLevel(_game.xp);
+    const card = (k, ic, bg, ar, key, subAr, subKey) => `
+        <button class="champ-card ${cur === k ? "on" : ""}" onclick="chooseChamp('${k}')">
+            <span class="champ-ic" style="background:${bg}">${ic}</span>
+            <span class="champ-txt"><b>${biH(ar, key)}</b><small>${biH(subAr, subKey)}</small></span>
+        </button>`;
+    gameOpenSheet(`<h2>🏆 ${biH("اختر بطلك", "champChoose")}</h2>
+        <p class="gb-sheet-sub">${biH("نجومك تبقى، ويمكنك التغيير متى شئت", "champSub")}</p>
+        <div class="champ-pick">
+            ${card("lift", "🏋️", "#FFD36E", "الرافع", "champLift", "الوزن يرتفع كلّما تعلّمت", "champLiftSub")}
+            ${card("duel", "🤺", "#CDEBFF", "المبارزة", "champDuel", "كلّ إجابة صحيحة = لمسة", "champDuelSub")}
+            ${card("pet", gameMascotAt(lv - 1), "#FFE0F7", "الرفيق", "champPet", "يكبر مع كلّ مستوى", "champPetSub")}
+        </div>`);
+};
+window.chooseChamp = (k) => {
+    if (!_game) return;
+    document.querySelectorAll(".gb-modal-bg").forEach(m => m.remove());
+    if (k === "pet") { _game.champ = "pet"; gameSave(); renderGameBar(); return window.openPetGrid(); }
+    _game.champ = k; _champAnim = true; gameSave(); renderGameBar();
+    gameSound("fanfare");
+    setTimeout(() => gameSay(`${champEmoji()} ${biH("بطلك جاهز! كلّ نجمة تجعله أقوى", "champHello")}`), 300);
+};
+
+Object.assign(DYNAMIC_I18N, {
+    champChoose:  { fr:"Choisis ton champion", nl:"Kies je kampioen", en:"Choose your champion", es:"Elige tu campeón" },
+    champSub:     { fr:"Tes étoiles restent, tu peux changer quand tu veux", nl:"Je sterren blijven, je mag altijd wisselen", en:"Your stars stay, you can change anytime", es:"Tus estrellas se quedan, puedes cambiar cuando quieras" },
+    champLift:    { fr:"L'haltérophile", nl:"De gewichtheffer", en:"The weightlifter", es:"El halterófilo" },
+    champLiftSub: { fr:"Le poids monte quand j'apprends", nl:"Het gewicht stijgt als ik leer", en:"The weight goes up as I learn", es:"El peso sube cuando aprendo" },
+    champDuel:    { fr:"Le duel d'escrime", nl:"Het schermduel", en:"The fencing duel", es:"El duelo de esgrima" },
+    champDuelSub: { fr:"Chaque bonne réponse = une touche", nl:"Elk goed antwoord = een treffer", en:"Every right answer = a hit", es:"Cada respuesta correcta = un tocado" },
+    champPet:     { fr:"Le compagnon", nl:"Het maatje", en:"The buddy", es:"El compañero" },
+    champPetSub:  { fr:"Il grandit à chaque niveau", nl:"Het groeit bij elk niveau", en:"It grows at every level", es:"Crece en cada nivel" },
+    champOk:      { fr:"réussi !", nl:"gelukt!", en:"lifted!", es:"¡logrado!" },
+    champMedal:   { fr:"Nouveau poids soulevé ! Tu es un champion", nl:"Nieuw gewicht getild! Je bent een kampioen", en:"New weight lifted! You're a champion", es:"¡Nuevo peso levantado! Eres un campeón" },
+    champLegend:  { fr:"Légende !", nl:"Legende!", en:"Legend!", es:"¡Leyenda!" },
+    champYou:     { fr:"Toi", nl:"Jij", en:"You", es:"Tú" },
+    champOpp:     { fr:"Adversaire", nl:"Tegenstander", en:"Opponent", es:"Rival" },
+    champLeftN:   { fr:"Encore {n} touches pour gagner", nl:"Nog {n} treffers om te winnen", en:"{n} more hits to win", es:"Faltan {n} tocados para ganar" },
+    champOppN:    { fr:"Adversaire n°{n}", nl:"Tegenstander nr. {n}", en:"Opponent #{n}", es:"Rival n.º {n}" },
+    champTouches: { fr:"touches pour gagner", nl:"treffers om te winnen", en:"hits to win", es:"tocados para ganar" },
+    champWins:    { fr:"duels gagnés", nl:"duels gewonnen", en:"duels won", es:"duelos ganados" },
+    champDuelWon: { fr:"Duel gagné !", nl:"Duel gewonnen!", en:"Duel won!", es:"¡Duelo ganado!" },
+    champNextOpp: { fr:"un adversaire plus fort t'attend", nl:"een sterkere tegenstander wacht", en:"a stronger opponent awaits", es:"te espera un rival más fuerte" },
+    champHello:   { fr:"Ton champion est prêt ! Chaque étoile le rend plus fort", nl:"Je kampioen is klaar! Elke ster maakt hem sterker", en:"Your champion is ready! Every star makes them stronger", es:"¡Tu campeón está listo! Cada estrella lo hace más fuerte" },
 });
