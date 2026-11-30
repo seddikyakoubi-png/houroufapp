@@ -14,7 +14,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>حروفي - تعلم الأبجدية العربية</title>
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&family=Noto+Naskh+Arabic:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20261015">
+    <link rel="stylesheet" href="style.css?v=20261016">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -200,6 +200,7 @@
         <button class="tab-btn" id="tab-btn-trace" onclick="switchTab('trace',this)"><span class="tab-label"><span class="tab-dot">✏️</span> أتتبع</span></button>
         <button class="tab-btn" id="tab-btn-exercises" onclick="switchTab('exercises',this)"><span class="tab-label"><span class="tab-dot">📋</span> تمارين</span> <span id="exercise-badge" class="notif-badge hidden">!</span></button>
         <button class="tab-btn" id="tab-btn-vocab" onclick="switchTab('vocab',this)"><span class="tab-label"><span class="tab-dot">🗂️</span> مفردات</span></button>
+        <button class="tab-btn" id="tab-btn-words" onclick="switchTab('words',this)"><span class="tab-label"><span class="tab-dot">🧩</span> كلمات</span></button>
         <button class="tab-btn" id="tab-btn-quran" onclick="switchTab('quran',this)"><span class="tab-label"><span class="tab-dot">🕌</span> القرآن</span></button>
     </div>
     <div id="tab-learn" class="tab-content active">
@@ -256,6 +257,7 @@
             </div>
         </div>
     </div>
+    <div id="tab-words" class="tab-content hidden"><div id="words-root"></div></div>
     <div id="tab-vocab" class="tab-content hidden">
         <div class="vocab-container">
             <!-- Category filters -->
@@ -926,6 +928,6 @@
     </div>
 </div>
 
-<script type="module" src="script.js?v=20261015"></script>
+<script type="module" src="script.js?v=20261016"></script>
 </body>
 </html>

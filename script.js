@@ -291,6 +291,7 @@ const FEATURE_I18N = {
     "tab-btn-quiz":       { emoji:"🎯", ar:"اختبار", fr:"Quiz",             nl:"Quiz",             en:"Quiz",        es:"Cuestionario" },
     "tab-btn-trace":      { emoji:"✏️", ar:"أتتبع",  fr:"Tracé",            nl:"Natrekken",        en:"Tracing",     es:"Trazado" },
     "tab-btn-exercises":  { emoji:"📋", ar:"تمارين", fr:"Exercices",        nl:"Oefeningen",       en:"Exercises",   es:"Ejercicios" },
+    "tab-btn-words":      { emoji:"🧩", ar:"كلمات", fr:"Mots", nl:"Woorden", en:"Words", es:"Palabras" },
     "tab-btn-vocab":      { emoji:"🗂️", ar:"مفردات", fr:"Vocabulaire",      nl:"Woordenschat",     en:"Vocabulary",  es:"Vocabulario" },
     "tab-btn-quran":      { emoji:"🕌", ar:"القرآن", fr:"Coran",            nl:"Koran",            en:"Quran",       es:"Corán" },
     // Onglets professeur (arabe + langue choisie, base FR si aucune langue)
@@ -3729,6 +3730,7 @@ window.switchTab = (name, btn) => {
     if (name === "learn") { buildMenu(); updateProgress(); }
     if (name === "quran") { loadQuranProgress().then(() => showQuranHome()); }
     if (name === "games") gamesHome(); else gamesStop();
+    if (name === "words") wordsHome(); else wordsStop();
     // FIX: reset quiz view when switching to ikhtebar tab
     if (name === "ikhtebar") {
         const intro = document.getElementById("quiz-intro");
@@ -4168,6 +4170,8 @@ const GAME_CHALLENGES = [
 
 const HK_CAT_TOTAL = () => Object.fromEntries(Object.keys(HK_CATS).map(c => [c, hkAllSyllables(HK_CATS[c].keys).length]));
 const GAME_BADGES = [
+    { id:"words10", e:"🧩", ar:"١٠ كلمات", tr:{ fr:"10 mots lus", nl:"10 woorden gelezen", en:"10 words read", es:"10 palabras leídas" }, t:g => (g.c.wordsRead || 0) >= 10 },
+    { id:"wordsTest", e:"📖", ar:"قارئ الكلمات", tr:{ fr:"Lecteur de mots", nl:"Woordenlezer", en:"Word reader", es:"Lector de palabras" }, t:g => !!g.c.wordTestOk },
     { id:"games10", e:"🎮", ar:"١٠ ألعاب", tr:{ fr:"10 jeux terminés", nl:"10 spellen gespeeld", en:"10 games finished", es:"10 juegos terminados" }, t:g => (g.c.games || 0) >= 10 },
     { id:"first_quiz", e:"🎯", ar:"أول اختبار", tr:{"fr": "Premier quiz", "nl": "Eerste quiz", "en": "First quiz", "es": "Primer cuestionario"}, t:g => g.c.quizzes >= 1 },
     { id:"perfect", e:"✨", ar:"بدون خطأ", tr:{"fr": "Un quiz sans faute", "nl": "Een foutloze quiz", "en": "A perfect quiz", "es": "Un cuestionario perfecto"}, t:g => g.c.perfect >= 1 },
@@ -4264,6 +4268,10 @@ function gameEvent(type, info = {}) {
         case "word":      if (info.text && info.text !== g._lastWord) { g._lastWord = info.text; g.c.words++; xp = GAME_XP.word; } break;
         case "letter":    g.learned = info.n || g.learned; xp = GAME_XP.letter; break;
         case "exercise":  xp = GAME_XP.exercise; break;
+        // 🧩 Niveau 2 · module 1 « Lire des mots »
+        case "wordLearn": g.c.wordsRead = (g.c.wordsRead || 0) + 1; xp = 5; break;
+        case "wordRight": xp = Math.max(0, Math.min(2, 60 - (g.dayWords || 0))); g.dayWords = (g.dayWords || 0) + xp; break;
+        case "wordTest":  g.c.wordTests = (g.c.wordTests || 0) + 1; xp = info.pass ? 20 : 5; if (info.pass) { g.c.wordTestOk = 1; gameSound("win"); } break;
         // 🎮 Mini-jeux (ballons, memory) : plafond quotidien pour garder l'équilibre avec l'apprentissage
         case "gameRight": xp = Math.max(0, Math.min(GAME_XP.gameRight, GAME_GAMES_CAP - (g.dayGame || 0))); g.dayGame = (g.dayGame || 0) + xp; break;
         case "gameDone":  g.c.games = (g.c.games || 0) + 1;
@@ -4435,7 +4443,7 @@ function gameConfetti() {
 function gameSound(kind) {
     try {
         const ctx = getAudioCtx(), now = ctx.currentTime;
-        const notes = kind === "fanfare" ? [523, 659, 784, 1047] : [659, 988];
+        const notes = kind === "fanfare" ? [523, 659, 784, 1047] : kind === "no" ? [262, 220] : [659, 988];
         notes.forEach((f, i) => {
             const o = ctx.createOscillator(), g = ctx.createGain();
             o.type = "triangle"; o.frequency.value = f;
@@ -9485,4 +9493,260 @@ Object.assign(DYNAMIC_I18N, {
     champDuelWon: { fr:"Duel gagné !", nl:"Duel gewonnen!", en:"Duel won!", es:"¡Duelo ganado!" },
     champNextOpp: { fr:"un adversaire plus fort t'attend", nl:"een sterkere tegenstander wacht", en:"a stronger opponent awaits", es:"te espera un rival más fuerte" },
     champHello:   { fr:"Ton champion est prêt ! Chaque étoile le rend plus fort", nl:"Je kampioen is klaar! Elke ster maakt hem sterker", en:"Your champion is ready! Every star makes them stronger", es:"¡Tu campeón está listo! Cada estrella lo hace más fuerte" },
+});
+
+
+// ============================================================
+//  🧩 NIVEAU 2 · MODULE 1 — « LIRE DES MOTS »
+//  40 mots enregistrés par le professeur (sons/mots/<id>.mp3), en 3 groupes.
+//  Activités : Apprendre (le mot s'assemble lettre par lettre) · Construis le mot ·
+//  Quel mot entends-tu ? · Petit test (8/10 → badge « Lecteur de mots »).
+//  Progression enregistrée dans eleves/<id>.words = { learned:[ids], best:n }
+// ============================================================
+const WORDS1 = [
+  // Groupe A — mots courts, sans soukoun
+  ["bab","بَاب","🚪","A",{fr:"porte",nl:"deur",en:"door",es:"puerta"}],
+  ["nar","نَار","🔥","A",{fr:"feu",nl:"vuur",en:"fire",es:"fuego"}],
+  ["dar","دَار","🏠","A",{fr:"maison",nl:"huis",en:"house",es:"casa"}],
+  ["nur","نُور","💡","A",{fr:"lumière",nl:"licht",en:"light",es:"luz"}],
+  ["fil","فِيل","🐘","A",{fr:"éléphant",nl:"olifant",en:"elephant",es:"elefante"}],
+  ["dik","دِيك","🐓","A",{fr:"coq",nl:"haan",en:"rooster",es:"gallo"}],
+  ["qalam","قَلَم","✏️","A",{fr:"stylo",nl:"pen",en:"pen",es:"bolígrafo"}],
+  ["walad","وَلَد","👦","A",{fr:"garçon",nl:"jongen",en:"boy",es:"niño"}],
+  ["jamal","جَمَل","🐫","A",{fr:"chameau",nl:"kameel",en:"camel",es:"camello"}],
+  ["asad","أَسَد","🦁","A",{fr:"lion",nl:"leeuw",en:"lion",es:"león"}],
+  ["qamar","قَمَر","🌙","A",{fr:"lune",nl:"maan",en:"moon",es:"luna"}],
+  ["laban","لَبَن","🥛","A",{fr:"lait",nl:"melk",en:"milk",es:"leche"}],
+  ["asal","عَسَل","🍯","A",{fr:"miel",nl:"honing",en:"honey",es:"miel"}],
+  ["samak","سَمَك","🐟","A",{fr:"poisson",nl:"vis",en:"fish",es:"pez"}],
+  ["udhun","أُذُن","👂","A",{fr:"oreille",nl:"oor",en:"ear",es:"oreja"}],
+  // Groupe B — avec un soukoun
+  ["bayt","بَيْت","🏡","B",{fr:"maison",nl:"huis",en:"home",es:"hogar"}],
+  ["ayn","عَيْن","👁️","B",{fr:"œil",nl:"oog",en:"eye",es:"ojo"}],
+  ["bahr","بَحْر","🌊","B",{fr:"mer",nl:"zee",en:"sea",es:"mar"}],
+  ["shams","شَمْس","☀️","B",{fr:"soleil",nl:"zon",en:"sun",es:"sol"}],
+  ["khubz","خُبْز","🍞","B",{fr:"pain",nl:"brood",en:"bread",es:"pan"}],
+  ["kalb","كَلْب","🐕","B",{fr:"chien",nl:"hond",en:"dog",es:"perro"}],
+  ["tamr","تَمْر","🌴","B",{fr:"dattes",nl:"dadels",en:"dates",es:"dátiles"}],
+  ["qird","قِرْد","🐒","B",{fr:"singe",nl:"aap",en:"monkey",es:"mono"}],
+  ["tabl","طَبْل","🥁","B",{fr:"tambour",nl:"trommel",en:"drum",es:"tambor"}],
+  ["zarf","ظَرْف","✉️","B",{fr:"enveloppe",nl:"envelop",en:"envelope",es:"sobre"}],
+  ["shaar","شَعْر","💇","B",{fr:"cheveux",nl:"haar",en:"hair",es:"pelo"}],
+  // Groupe C — mots plus longs
+  ["kitab","كِتَاب","📖","C",{fr:"livre",nl:"boek",en:"book",es:"libro"}],
+  ["qamis","قَمِيص","👕","C",{fr:"chemise",nl:"hemd",en:"shirt",es:"camisa"}],
+  ["sarir","سَرِير","🛏️","C",{fr:"lit",nl:"bed",en:"bed",es:"cama"}],
+  ["sadiq","صَدِيق","🤝","C",{fr:"ami",nl:"vriend",en:"friend",es:"amigo"}],
+  ["hisan","حِصَان","🐎","C",{fr:"cheval",nl:"paard",en:"horse",es:"caballo"}],
+  ["ghazal","غَزَال","🦌","C",{fr:"gazelle",nl:"gazelle",en:"gazelle",es:"gacela"}],
+  ["hilal","هِلَال","🌒","C",{fr:"croissant de lune",nl:"maansikkel",en:"crescent",es:"media luna"}],
+  ["arnab","أَرْنَب","🐇","C",{fr:"lapin",nl:"konijn",en:"rabbit",es:"conejo"}],
+  ["thalab","ثَعْلَب","🦊","C",{fr:"renard",nl:"vos",en:"fox",es:"zorro"}],
+  ["masjid","مَسْجِد","🕌","C",{fr:"mosquée",nl:"moskee",en:"mosque",es:"mezquita"}],
+  ["difda","ضِفْدَع","🐸","C",{fr:"grenouille",nl:"kikker",en:"frog",es:"rana"}],
+  ["usfur","عُصْفُور","🐦","C",{fr:"moineau",nl:"mus",en:"sparrow",es:"gorrión"}],
+  ["miftah","مِفْتَاح","🔑","C",{fr:"clé",nl:"sleutel",en:"key",es:"llave"}],
+  ["misbah","مِصْبَاح","🪔","C",{fr:"lampe",nl:"lamp",en:"lamp",es:"lámpara"}],
+].map(([id, ar, e, grp, tr]) => ({ id, ar, e, grp, tr }));
+const WORD_GROUPS = [
+    { g:"A", ar:"كلمات قصيرة", tr:{ fr:"Mots courts", nl:"Korte woorden", en:"Short words", es:"Palabras cortas" } },
+    { g:"B", ar:"مع السكون", tr:{ fr:"Avec un soukoun", nl:"Met een soekoen", en:"With a sukun", es:"Con sukún" } },
+    { g:"C", ar:"كلمات أطول", tr:{ fr:"Mots plus longs", nl:"Langere woorden", en:"Longer words", es:"Palabras más largas" } },
+];
+const wordById = id => WORDS1.find(w => w.id === id);
+const wordMeaning = w => (currentUILang && w.tr[currentUILang]) || "";
+// Découpe un mot en lettres, chacune avec ses voyelles (ب + َ = « بَ »)
+function wordLetters(ar) {
+    const out = [];
+    for (const ch of ar) { if (/[ً-ْٰ]/.test(ch) && out.length) out[out.length - 1] += ch; else out.push(ch); }
+    return out;
+}
+const W = { prog: { learned: [], best: 0 }, idx: 0, audio: null, timers: [], q: null };
+function wordsStop() { W.timers.forEach(clearTimeout); W.timers = []; if (W.audio) { try { W.audio.pause(); } catch (e) {} W.audio = null; } }
+function wordPlay(id) {
+    if (W.audio) { try { W.audio.pause(); } catch (e) {} }
+    const a = new Audio(`sons/mots/${id}.mp3`); W.audio = a;
+    try { window.boostPlayer?.(a); } catch (e) {}
+    a.play().catch(() => {});
+    gameEvent("listen");
+}
+window.wordPlay = wordPlay;
+async function wordsLoad() {
+    try { const d = await getStudentData(currentUser); W.prog = Object.assign({ learned: [], best: 0 }, d.words || {}); }
+    catch (e) { W.prog = { learned: [], best: 0 }; }
+}
+async function wordsSave() {
+    try { const d = await getStudentData(currentUser); d.words = W.prog; d.lastActivity = new Date().toISOString(); await saveStudentData(currentUser, d); } catch (e) { console.warn("words save", e); }
+}
+const wTop = (title) => `<div class="w-top"><button class="bal-back" onclick="wordsHome()" aria-label="retour">⬅</button><h2>${title}</h2><span></span></div>`;
+
+async function wordsHome() {
+    wordsStop();
+    const el = document.getElementById("words-root"); if (!el) return;
+    el.innerHTML = `<div style="text-align:center;padding:40px">⏳</div>`;
+    await wordsLoad();
+    const n = W.prog.learned.length;
+    el.innerHTML = `
+        <div class="games-head"><h2>🧩 ${biH("اقرأ الكلمات", "wTitle")}</h2><p>${biH("من الحروف إلى الكلمات", "wSub")}</p></div>
+        <div class="w-prog"><div class="w-prog-bar"><span style="width:${Math.round(n / WORDS1.length * 100)}%"></span></div><b dir="ltr">${n} / ${WORDS1.length}</b></div>
+        <div class="games-list">
+            <div class="game-card w-c1"><div class="gc-art">📖<span>بَاب</span></div><h3>${biH("تعلّم الكلمات", "wLearn")}</h3><p>${biH("شاهد الحروف تتجمّع واستمع", "wLearnS")}</p><button class="gc-play" onclick="wordsGrid()">▶</button></div>
+            <div class="game-card w-c2"><div class="gc-art">🧱<span>بـ ا ب</span></div><h3>${biH("ركّب الكلمة", "wBuild")}</h3><p>${biH("ضع الحروف في مكانها", "wBuildS")}</p><button class="gc-play" onclick="wordsBuildStart()">▶</button></div>
+            <div class="game-card w-c3"><div class="gc-art">👂<span>؟</span></div><h3>${biH("أيّ كلمة تسمع؟", "wHear")}</h3><p>${biH("استمع واختر الكلمة الصحيحة", "wHearS")}</p><button class="gc-play" onclick="wordsHearStart(false)">▶</button></div>
+            <div class="game-card w-c4"><div class="gc-art">🏅<span dir="ltr">${W.prog.best}/10</span></div><h3>${biH("الاختبار الصغير", "wTest")}</h3><p>${biH("٨ من ١٠ = وسام قارئ الكلمات", "wTestS")}</p><button class="gc-play" onclick="wordsHearStart(true)">▶</button></div>
+        </div>`;
+}
+window.wordsHome = wordsHome;
+
+// --- 📖 Apprendre ---
+window.wordsGrid = () => {
+    wordsStop();
+    const el = document.getElementById("words-root");
+    el.innerHTML = wTop(`📖 ${biH("تعلّم الكلمات", "wLearn")}`) + WORD_GROUPS.map(gr => `
+        <h3 class="w-grp">${biH(gr.ar, null) }${currentUILang ? ` · <bdi>${gr.tr[currentUILang]}</bdi>` : ""}</h3>
+        <div class="w-grid">${WORDS1.filter(w => w.grp === gr.g).map(w => `
+            <button class="w-tile ${W.prog.learned.includes(w.id) ? "on" : ""}" onclick="wordOpen('${w.id}')"><i>${w.e}</i><b>${w.ar}</b></button>`).join("")}</div>`).join("");
+};
+window.wordOpen = (id) => {
+    wordsStop();
+    W.idx = WORDS1.findIndex(w => w.id === id);
+    const w = WORDS1[W.idx], parts = wordLetters(w.ar), learned = W.prog.learned.includes(w.id);
+    const el = document.getElementById("words-root");
+    el.innerHTML = wTop(`${w.e}`) + `
+        <div class="w-card">
+            <div class="w-parts">${parts.map((p, i) => `<span class="w-part" style="animation-delay:${i * .45}s">${p}</span>`).join("")}</div>
+            <div class="w-arrow" style="animation-delay:${parts.length * .45}s">⬇</div>
+            <div class="w-word" style="animation-delay:${parts.length * .45 + .3}s">${w.ar}</div>
+            <div class="w-emoji">${w.e}</div>
+            ${wordMeaning(w) ? `<div class="w-mean">${wordMeaning(w)}</div>` : ""}
+            <div class="w-btns">
+                <button class="bal-listen" onclick="wordPlay('${w.id}')">🔊 ${biH("استمع", "wListen")}</button>
+                <button class="gc-play ${learned ? "w-done" : ""}" onclick="wordLearned()">${learned ? "✅" : "✅ " + biH("قرأتها!", "wGotIt")}</button>
+            </div>
+            <div class="w-nav">
+                <button class="bal-back" onclick="wordStep(1)">➡</button>
+                <span dir="ltr">${W.idx + 1} / ${WORDS1.length}</span>
+                <button class="bal-back" onclick="wordStep(-1)">⬅</button>
+            </div>
+        </div>`;
+    W.timers.push(setTimeout(() => wordPlay(w.id), parts.length * 450 + 500));
+};
+window.wordStep = (d) => { const i = (W.idx + d + WORDS1.length) % WORDS1.length; wordOpen(WORDS1[i].id); };
+window.wordLearned = async () => {
+    const w = WORDS1[W.idx];
+    if (!W.prog.learned.includes(w.id)) {
+        W.prog.learned.push(w.id);
+        gameEvent("wordLearn");
+        await wordsSave();
+        gameConfetti?.();
+    }
+    if (W.idx < WORDS1.length - 1) wordStep(1); else wordsGrid();
+};
+
+// --- 🧱 Construis le mot ---
+window.wordsBuildStart = () => { W.q = { mode: "build", round: 0, total: 8, score: 0, list: shuffle([...WORDS1]).slice(0, 8) }; wordsBuildRound(); };
+function wordsBuildRound() {
+    wordsStop();
+    const q = W.q; if (q.round >= q.total) return wordsEnd(`🧱 ${biH("ركّب الكلمة", "wBuild")}`, q.score, q.total);
+    const w = q.list[q.round], parts = wordLetters(w.ar);
+    q.cur = { w, parts, pos: 0, used: [] };
+    const tiles = shuffle(parts.map((p, i) => ({ p, i })));
+    const el = document.getElementById("words-root");
+    el.innerHTML = wTop(`🧱 <span dir="ltr">${q.round + 1} / ${q.total}</span>`) + `
+        <div class="w-card">
+            <div class="w-emoji big">${w.e}</div>
+            <button class="bal-listen" onclick="wordPlay('${w.id}')">🔊 ${biH("استمع", "wListen")}</button>
+            <div class="w-slots" dir="rtl">${parts.map((_, i) => `<span class="w-slot" id="ws-${i}"></span>`).join("")}</div>
+            <div class="w-pool">${tiles.map((t, k) => `<button class="w-part w-pick" id="wp-${k}" onclick="wordsPick(${k}, '${t.p}')">${t.p}</button>`).join("")}</div>
+        </div>`;
+    W.timers.push(setTimeout(() => wordPlay(w.id), 400));
+}
+window.wordsPick = (k, p) => {
+    const c = W.q.cur, btn = document.getElementById("wp-" + k);
+    if (!btn || btn.disabled) return;
+    if (p === c.parts[c.pos]) {
+        btn.disabled = true; btn.classList.add("w-used");
+        const slot = document.getElementById("ws-" + c.pos); slot.textContent = p; slot.classList.add("on");
+        c.pos++;
+        if (c.pos === c.parts.length) {
+            if (!c.miss) W.q.score++;
+            gameEvent("wordRight"); gameSound("ok");
+            document.querySelector(".w-slots").classList.add("w-win");
+            W.timers.push(setTimeout(() => wordPlay(c.w.id), 200));
+            W.timers.push(setTimeout(() => { W.q.round++; wordsBuildRound(); }, 1900));
+        }
+    } else { c.miss = true; btn.classList.remove("wobble"); void btn.offsetWidth; btn.classList.add("wobble"); gameSound("no"); }
+};
+
+// --- 👂 Quel mot entends-tu ? (et le petit test : 10 questions, 8 bonnes = réussi) ---
+window.wordsHearStart = (test) => {
+    const pool = WORDS1;
+    W.q = { test, round: 0, total: test ? 10 : 8, score: 0, list: shuffle([...pool]).slice(0, test ? 10 : 8) };
+    wordsHearRound();
+};
+function wordsHearRound() {
+    wordsStop();
+    const q = W.q; if (q.round >= q.total) return wordsEnd(q.test ? `🏅 ${biH("الاختبار الصغير", "wTest")}` : `👂 ${biH("أيّ كلمة تسمع؟", "wHear")}`, q.score, q.total);
+    const w = q.list[q.round];
+    const others = shuffle(WORDS1.filter(x => x.id !== w.id && (x.grp === w.grp || Math.random() < .3))).slice(0, 3);
+    const opts = shuffle([w, ...others]);
+    q.cur = { w, done: false };
+    const el = document.getElementById("words-root");
+    el.innerHTML = wTop(`${q.test ? "🏅" : "👂"} <span dir="ltr">${q.round + 1} / ${q.total}</span>`) + `
+        <div class="w-card">
+            <button class="bal-listen w-bigear" onclick="wordPlay('${w.id}')">🔊 ${biH("استمع", "wListen")}</button>
+            <div class="w-opts">${opts.map(o => `<button class="w-opt" id="wo-${o.id}" onclick="wordsAnswer('${o.id}')">${o.ar}</button>`).join("")}</div>
+        </div>`;
+    W.timers.push(setTimeout(() => wordPlay(w.id), 400));
+}
+window.wordsAnswer = (id) => {
+    const q = W.q, c = q.cur; if (c.done) return;
+    const b = document.getElementById("wo-" + id);
+    if (id === c.w.id) {
+        c.done = true; b.classList.add("ok");
+        if (!c.miss) q.score++;
+        if (!q.test) gameEvent("wordRight");
+        gameSound("ok");
+        W.timers.push(setTimeout(() => { q.round++; wordsHearRound(); }, 1100));
+    } else if (q.test) {
+        c.done = true; b.classList.add("bad"); document.getElementById("wo-" + c.w.id).classList.add("ok"); gameSound("no");
+        W.timers.push(setTimeout(() => { q.round++; wordsHearRound(); }, 1500));
+    } else { c.miss = true; b.classList.add("bad"); b.disabled = true; gameSound("no"); }
+};
+async function wordsEnd(title, score, total) {
+    wordsStop();
+    const q = W.q, pass = q.test && score >= 8;
+    if (q.test) {
+        if (score > (W.prog.best || 0)) { W.prog.best = score; await wordsSave(); }
+        gameEvent("wordTest", { pass });
+    }
+    const el = document.getElementById("words-root");
+    el.innerHTML = `<div class="games-end">
+        <div class="ge-emoji">${pass ? "🏅" : score >= total * .7 ? "🌟" : "💪"}</div>
+        <h2>${title}</h2>
+        <p class="ge-score" dir="ltr">${score} / ${total}</p>
+        ${q.test ? `<p class="ge-cap">${pass ? biH("نجحت! أنت قارئ كلمات", "wPass") : biH("تحتاج ٨ من ١٠ — حاول مرّة أخرى", "wRetry")}</p>` : ""}
+        <div class="ge-btns">
+            <button class="gc-play" onclick="${q.test ? "wordsHearStart(true)" : q.mode === "build" ? "wordsBuildStart()" : "wordsHearStart(false)"}">🔁 ${biH("مرّة أخرى", "gAgain")}</button>
+            <button class="gc-play gc-hard" onclick="wordsHome()">🏠</button>
+        </div></div>`;
+    if (pass || score === total) gameConfetti?.();
+}
+
+Object.assign(DYNAMIC_I18N, {
+    wTitle:  { fr:"Lire des mots", nl:"Woorden lezen", en:"Reading words", es:"Leer palabras" },
+    wSub:    { fr:"Des lettres aux mots", nl:"Van letters naar woorden", en:"From letters to words", es:"De las letras a las palabras" },
+    wLearn:  { fr:"Apprendre les mots", nl:"Woorden leren", en:"Learn the words", es:"Aprender las palabras" },
+    wLearnS: { fr:"Regarde les lettres s'assembler et écoute", nl:"Kijk hoe de letters samenkomen en luister", en:"Watch the letters join and listen", es:"Mira cómo se unen las letras y escucha" },
+    wBuild:  { fr:"Construis le mot", nl:"Bouw het woord", en:"Build the word", es:"Construye la palabra" },
+    wBuildS: { fr:"Mets les lettres à leur place", nl:"Zet de letters op hun plaats", en:"Put the letters in place", es:"Pon las letras en su sitio" },
+    wHear:   { fr:"Quel mot entends-tu ?", nl:"Welk woord hoor je?", en:"Which word do you hear?", es:"¿Qué palabra oyes?" },
+    wHearS:  { fr:"Écoute et choisis le bon mot", nl:"Luister en kies het juiste woord", en:"Listen and pick the right word", es:"Escucha y elige la palabra correcta" },
+    wTest:   { fr:"Le petit test", nl:"De kleine test", en:"The little test", es:"La pequeña prueba" },
+    wTestS:  { fr:"8 sur 10 = badge Lecteur de mots", nl:"8 op 10 = badge Woordenlezer", en:"8 out of 10 = Word reader badge", es:"8 de 10 = insignia Lector de palabras" },
+    wListen: { fr:"Écouter", nl:"Luisteren", en:"Listen", es:"Escuchar" },
+    wGotIt:  { fr:"Je l'ai lu !", nl:"Ik heb het gelezen!", en:"I read it!", es:"¡Lo he leído!" },
+    wPass:   { fr:"Réussi ! Tu es un lecteur de mots", nl:"Gelukt! Je bent een woordenlezer", en:"Passed! You're a word reader", es:"¡Aprobado! Eres un lector de palabras" },
+    gAgain:  { fr:"Encore", nl:"Nog eens", en:"Again", es:"Otra vez" },
+    wRetry:  { fr:"Il faut 8 sur 10, essaie encore", nl:"Je hebt 8 op 10 nodig, probeer opnieuw", en:"You need 8 out of 10, try again", es:"Necesitas 8 de 10, inténtalo otra vez" },
 });
