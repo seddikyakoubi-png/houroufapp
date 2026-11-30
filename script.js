@@ -9547,7 +9547,7 @@ const WORDS1 = [
   ["usfur","عُصْفُور","🐦","C",{fr:"moineau",nl:"mus",en:"sparrow",es:"gorrión"}],
   ["miftah","مِفْتَاح","🔑","C",{fr:"clé",nl:"sleutel",en:"key",es:"llave"}],
   ["misbah","مِصْبَاح","🪔","C",{fr:"lampe",nl:"lamp",en:"lamp",es:"lámpara"}],
-].map(([id, ar, e, grp, tr]) => ({ id, ar, e, grp, tr }));
+].map(([id, ar, e, grp, tr]) => ({ id, ar: ar + "\u064C", e, grp, tr })); // + tanwin damma (ٌ) : les mots sont lus « kitābun »
 const WORD_GROUPS = [
     { g:"A", ar:"كلمات قصيرة", tr:{ fr:"Mots courts", nl:"Korte woorden", en:"Short words", es:"Palabras cortas" } },
     { g:"B", ar:"مع السكون", tr:{ fr:"Avec un soukoun", nl:"Met een soekoen", en:"With a sukun", es:"Con sukún" } },
