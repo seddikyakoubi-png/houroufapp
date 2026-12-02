@@ -291,7 +291,8 @@ const FEATURE_I18N = {
     "tab-btn-quiz":       { emoji:"🎯", ar:"اختبار", fr:"Quiz",             nl:"Quiz",             en:"Quiz",        es:"Cuestionario" },
     "tab-btn-trace":      { emoji:"✏️", ar:"أتتبع",  fr:"Tracé",            nl:"Natrekken",        en:"Tracing",     es:"Trazado" },
     "tab-btn-exercises":  { emoji:"📋", ar:"تمارين", fr:"Exercices",        nl:"Oefeningen",       en:"Exercises",   es:"Ejercicios" },
-    "tab-btn-words":      { emoji:"🧩", ar:"كلمات", fr:"Mots", nl:"Woorden", en:"Words", es:"Palabras" },
+    "tab-btn-words":      { emoji:"🧩", ar:"اقرأ الكلمات", fr:"Lire des mots", nl:"Woorden lezen", en:"Reading words", es:"Leer palabras" },
+    "tab-btn-rules":      { emoji:"☀️", ar:"قواعد القراءة", fr:"Règles de lecture", nl:"Leesregels", en:"Reading rules", es:"Reglas de lectura" },
     "tab-btn-vocab":      { emoji:"🗂️", ar:"مفردات", fr:"Vocabulaire",      nl:"Woordenschat",     en:"Vocabulary",  es:"Vocabulario" },
     "tab-btn-quran":      { emoji:"🕌", ar:"القرآن", fr:"Coran",            nl:"Koran",            en:"Quran",       es:"Corán" },
     // Onglets professeur (arabe + langue choisie, base FR si aucune langue)
@@ -9645,6 +9646,7 @@ async function wordsLoad() {
     catch (e) { W.prog = { learned: [], best: 0 }; }
 }
 async function wordsSave() {
+    setTimeout(() => updateLevel2Progress(), 50);
     try { const d = await getStudentData(currentUser); d.words = W.prog; d.lastActivity = new Date().toISOString(); await saveStudentData(currentUser, d); } catch (e) { console.warn("words save", e); }
 }
 const wTop = (title) => `<div class="w-top"><button class="bal-back" onclick="wordsHome()" aria-label="retour">⬅</button><h2>${title}</h2><span></span></div>`;
@@ -9655,9 +9657,7 @@ async function wordsHome() {
     el.innerHTML = `<div style="text-align:center;padding:40px">⏳</div>`;
     await wordsLoad();
     const L = wList(), n = W.prog.learned.filter(id => L.some(w => w.id === id)).length;
-    const tabs = `<div class="w-mods">
-        <button class="${W.mod === 1 ? "on" : ""}" onclick="wordsMod(1)">1 · ${biH("اقرأ الكلمات", "wTitle")}</button>
-        <button class="${W.mod === 2 ? "on" : ""}" onclick="wordsMod(2)">2 · ${biH("قواعد القراءة", "w2Title")}</button></div>`;
+    const tabs = "";
     if (W.mod === 2) {
         el.innerHTML = tabs + `
         <div class="games-head"><h2>☀️🌙 ${biH("قواعد القراءة", "w2Title")}</h2><p>${biH("ال الشمسية والقمرية، ة، ء، ى", "w2Sub")}</p></div>
@@ -9895,4 +9895,92 @@ Object.assign(DYNAMIC_I18N, {
     rAlif:   { fr:"Le ى se lit comme un alif", nl:"De ى lees je als een alif", en:"The ى is read like an alif", es:"La ى se lee como un alif" },
     gAgain:  { fr:"Encore", nl:"Nog eens", en:"Again", es:"Otra vez" },
     wRetry:  { fr:"Il faut 8 sur 10, essaie encore", nl:"Je hebt 8 op 10 nodig, probeer opnieuw", en:"You need 8 out of 10, try again", es:"Necesitas 8 de 10, inténtalo otra vez" },
+});
+
+
+// ============================================================
+//  🎚️ DEUX NIVEAUX DANS LE MENU ÉLÈVE
+//  Niveau 1 « Les lettres » : lettres, voyelles, quiz, jeux, tracé, vocabulaire
+//  Niveau 2 « Les mots »    : lire des mots (module 1), règles de lecture (module 2)
+//  Partagés : exercices du professeur et Coran. Chaque niveau a sa propre barre de progression.
+// ============================================================
+const LEVEL_TABS = { 1: ["learn", "harakat", "quiz", "games", "trace", "vocab"], 2: ["words", "rules"] };
+const SHARED_TABS = ["exercises", "quran"];
+let _menuLevel = 1;
+const levelKey = () => `hourouf_level_${currentUser || "x"}`;
+function tabLevelOf(name) { return LEVEL_TABS[2].includes(name) ? 2 : LEVEL_TABS[1].includes(name) ? 1 : 0; }
+
+function renderLevelSwitch() {
+    const menu = document.getElementById("screen-menu"); if (!menu) return;
+    let sw = document.getElementById("lvl-switch");
+    if (!sw) {
+        sw = document.createElement("div"); sw.id = "lvl-switch"; sw.className = "lvl-switch";
+        menu.querySelector(".progress-section")?.before(sw);
+        const p2 = document.createElement("div"); p2.id = "lvl2-progress"; p2.className = "progress-section lvl2-progress hidden";
+        menu.querySelector(".progress-section")?.after(p2);
+    }
+    sw.innerHTML = `
+        <button id="lvl-btn-1" class="lvl-btn lvl-1 ${_menuLevel === 1 ? "on" : ""}" onclick="setMenuLevel(1)">
+            <span class="lvl-num">١</span><span class="lvl-txt">${bi2("الحروف", "lvl1")}</span></button>
+        <button id="lvl-btn-2" class="lvl-btn lvl-2 ${_menuLevel === 2 ? "on" : ""}" onclick="setMenuLevel(2)">
+            <span class="lvl-num">٢</span><span class="lvl-txt">${bi2("الكلمات", "lvl2")}</span></button>`;
+}
+function applyMenuLevel() {
+    const menu = document.getElementById("screen-menu"); if (!menu) return;
+    renderLevelSwitch();
+    menu.classList.toggle("menu-lvl2", _menuLevel === 2);
+    document.querySelectorAll("#screen-menu .tab-btn").forEach(b => {
+        const name = b.id.replace("tab-btn-", ""), lv = tabLevelOf(name);
+        b.classList.toggle("lvl-off", lv !== 0 && lv !== _menuLevel);
+    });
+    menu.querySelector(".progress-section:not(.lvl2-progress)")?.classList.toggle("hidden", _menuLevel === 2);
+    document.getElementById("lvl2-progress")?.classList.toggle("hidden", _menuLevel !== 2);
+    if (_menuLevel === 2) updateLevel2Progress();
+}
+window.setMenuLevel = (n) => {
+    if (n === _menuLevel && document.querySelector("#screen-menu .tab-btn.active:not(.lvl-off)")) return;
+    _menuLevel = n;
+    try { localStorage.setItem(levelKey(), String(n)); } catch (e) {}
+    applyMenuLevel();
+    const first = document.querySelector(`#screen-menu .tab-btn:not(.lvl-off)[id="tab-btn-${LEVEL_TABS[n][0]}"]`)
+        || [...document.querySelectorAll("#screen-menu .tab-btn:not(.lvl-off)")].find(b => b.offsetParent !== null);
+    if (first) first.click();
+};
+async function updateLevel2Progress() {
+    const box = document.getElementById("lvl2-progress"); if (!box || _menuLevel !== 2 || !currentUser) return;
+    let p = W.prog;
+    try { const d = await getStudentData(currentUser); p = Object.assign({ learned: [], best: 0, best2: 0 }, d.words || {}); } catch (e) {}
+    const n1 = p.learned.filter(id => WORDS1.some(w => w.id === id)).length, n2 = p.learned.filter(id => WORDS2.some(w => w.id === id)).length;
+    const card = (emoji, n, tot, ar, key, best) => `<div class="lvl2-card">
+        <div class="lvl2-top"><span class="lvl2-emoji">${emoji}</span><b dir="ltr">${n} / ${tot}</b></div>
+        <div class="lvl2-bar"><span style="width:${Math.round(n / tot * 100)}%"></span></div>
+        <div class="lvl2-lab">${bi2(ar, key)}</div>
+        <div class="lvl2-best" dir="ltr">🏅 ${best} / 10</div></div>`;
+    box.innerHTML = `<div class="lvl2-cards">
+        ${card("🧩", n1, WORDS1.length, "كلمة قرأتها", "lvlWords", p.best || 0)}
+        ${card("☀️🌙", n2, WORDS2.length, "كلمة بقواعدها", "lvlRules", p.best2 || 0)}</div>`;
+}
+window.wordsTab = (m, btn) => { W.mod = m; window.switchTab("words", btn); };
+// Ouvrir un onglet de l'autre niveau (visite guidée, raccourci) bascule le niveau automatiquement
+const _switchTabLvl = window.switchTab;
+window.switchTab = (name, btn) => {
+    const lv = tabLevelOf(btn?.id === "tab-btn-rules" ? "rules" : name);
+    if (lv && lv !== _menuLevel && currentRole === "student") { _menuLevel = lv; try { localStorage.setItem(levelKey(), String(lv)); } catch (e) {} applyMenuLevel(); }
+    _switchTabLvl(name, btn);
+};
+// À chaque ouverture du menu élève : on reprend le niveau où l'enfant était
+const _showMenuLvl = window.showMenu;
+window.showMenu = async () => {
+    await _showMenuLvl();
+    if (currentRole !== "student") return;
+    let saved = 1; try { saved = Number(localStorage.getItem(levelKey())) || 1; } catch (e) {}
+    const changed = saved !== _menuLevel; _menuLevel = saved;
+    applyMenuLevel();
+    if (changed || document.querySelector("#screen-menu .tab-btn.active.lvl-off")) window.setMenuLevel(_menuLevel);
+};
+Object.assign(DYNAMIC_I18N, {
+    lvl1:      { fr:"Niveau 1 · Les lettres", nl:"Niveau 1 · De letters", en:"Level 1 · Letters", es:"Nivel 1 · Las letras" },
+    lvl2:      { fr:"Niveau 2 · Les mots", nl:"Niveau 2 · De woorden", en:"Level 2 · Words", es:"Nivel 2 · Las palabras" },
+    lvlWords:  { fr:"mots lus", nl:"woorden gelezen", en:"words read", es:"palabras leídas" },
+    lvlRules:  { fr:"mots avec leur règle", nl:"woorden met hun regel", en:"words with their rule", es:"palabras con su regla" },
 });
