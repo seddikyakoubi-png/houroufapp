@@ -4171,6 +4171,7 @@ const GAME_CHALLENGES = [
 const HK_CAT_TOTAL = () => Object.fromEntries(Object.keys(HK_CATS).map(c => [c, hkAllSyllables(HK_CATS[c].keys).length]));
 const GAME_BADGES = [
     { id:"words10", e:"🧩", ar:"١٠ كلمات", tr:{ fr:"10 mots lus", nl:"10 woorden gelezen", en:"10 words read", es:"10 palabras leídas" }, t:g => (g.c.wordsRead || 0) >= 10 },
+    { id:"alTest", e:"🌗", ar:"الشمس والقمر", tr:{ fr:"Soleil et lune", nl:"Zon en maan", en:"Sun and moon", es:"Sol y luna" }, t:g => !!g.c.alTestOk },
     { id:"wordsTest", e:"📖", ar:"قارئ الكلمات", tr:{ fr:"Lecteur de mots", nl:"Woordenlezer", en:"Word reader", es:"Lector de palabras" }, t:g => !!g.c.wordTestOk },
     { id:"games10", e:"🎮", ar:"١٠ ألعاب", tr:{ fr:"10 jeux terminés", nl:"10 spellen gespeeld", en:"10 games finished", es:"10 juegos terminados" }, t:g => (g.c.games || 0) >= 10 },
     { id:"first_quiz", e:"🎯", ar:"أول اختبار", tr:{"fr": "Premier quiz", "nl": "Eerste quiz", "en": "First quiz", "es": "Primer cuestionario"}, t:g => g.c.quizzes >= 1 },
@@ -4271,6 +4272,7 @@ function gameEvent(type, info = {}) {
         // 🧩 Niveau 2 · module 1 « Lire des mots »
         case "wordLearn": g.c.wordsRead = (g.c.wordsRead || 0) + 1; xp = 5; break;
         case "wordRight": xp = Math.max(0, Math.min(2, 60 - (g.dayWords || 0))); g.dayWords = (g.dayWords || 0) + xp; break;
+        case "alTest":    g.c.alTests = (g.c.alTests || 0) + 1; xp = info.pass ? 20 : 5; if (info.pass) { g.c.alTestOk = 1; gameSound("win"); } break;
         case "wordTest":  g.c.wordTests = (g.c.wordTests || 0) + 1; xp = info.pass ? 20 : 5; if (info.pass) { g.c.wordTestOk = 1; gameSound("win"); } break;
         // 🎮 Mini-jeux (ballons, memory) : plafond quotidien pour garder l'équilibre avec l'apprentissage
         case "gameRight": xp = Math.max(0, Math.min(GAME_XP.gameRight, GAME_GAMES_CAP - (g.dayGame || 0))); g.dayGame = (g.dayGame || 0) + xp; break;
@@ -9553,7 +9555,74 @@ const WORD_GROUPS = [
     { g:"B", ar:"مع السكون", tr:{ fr:"Avec un soukoun", nl:"Met een soekoen", en:"With a sukun", es:"Con sukún" } },
     { g:"C", ar:"كلمات أطول", tr:{ fr:"Mots plus longs", nl:"Langere woorden", en:"Longer words", es:"Palabras más largas" } },
 ];
-const wordById = id => WORDS1.find(w => w.id === id);
+// Module 2 — les règles de lecture (mots lus avec leur voyelle finale, exactement comme écrits)
+const WORDS2 = [
+  ["al_tamr","التَّمْرُ","🌴","D",{fr:"les dattes",nl:"de dadels",en:"the dates",es:"los dátiles"}],
+  ["al_thalab","الثَّعْلَبُ","🦊","D",{fr:"le renard",nl:"de vos",en:"the fox",es:"el zorro"}],
+  ["al_dik","الدِّيكُ","🐓","D",{fr:"le coq",nl:"de haan",en:"the rooster",es:"el gallo"}],
+  ["al_dhahab","الذَّهَبُ","🪙","D",{fr:"l'or",nl:"het goud",en:"the gold",es:"el oro"}],
+  ["al_rajul","الرَّجُلُ","👨","D",{fr:"l'homme",nl:"de man",en:"the man",es:"el hombre"}],
+  ["al_zayt","الزَّيْتُ","🫒","D",{fr:"l'huile",nl:"de olie",en:"the oil",es:"el aceite"}],
+  ["al_samak","السَّمَكُ","🐟","D",{fr:"le poisson",nl:"de vis",en:"the fish",es:"el pescado"}],
+  ["al_shams","الشَّمْسُ","☀️","D",{fr:"le soleil",nl:"de zon",en:"the sun",es:"el sol"}],
+  ["al_sadiq","الصَّدِيقُ","🤝","D",{fr:"l'ami",nl:"de vriend",en:"the friend",es:"el amigo"}],
+  ["al_difda","الضِّفْدَعُ","🐸","D",{fr:"la grenouille",nl:"de kikker",en:"the frog",es:"la rana"}],
+  ["al_tabl","الطَّبْلُ","🥁","D",{fr:"le tambour",nl:"de trommel",en:"the drum",es:"el tambor"}],
+  ["al_zarf","الظَّرْفُ","✉️","D",{fr:"l'enveloppe",nl:"de envelop",en:"the envelope",es:"el sobre"}],
+  ["al_laban","اللَّبَنُ","🥛","D",{fr:"le lait",nl:"de melk",en:"the milk",es:"la leche"}],
+  ["al_nur","النُّورُ","💡","D",{fr:"la lumière",nl:"het licht",en:"the light",es:"la luz"}],
+  ["al_asad","الْأَسَدُ","🦁","E",{fr:"le lion",nl:"de leeuw",en:"the lion",es:"el león"}],
+  ["al_bab","الْبَابُ","🚪","E",{fr:"la porte",nl:"de deur",en:"the door",es:"la puerta"}],
+  ["al_jamal","الْجَمَلُ","🐫","E",{fr:"le chameau",nl:"de kameel",en:"the camel",es:"el camello"}],
+  ["al_hisan","الْحِصَانُ","🐎","E",{fr:"le cheval",nl:"het paard",en:"the horse",es:"el caballo"}],
+  ["al_khubz","الْخُبْزُ","🍞","E",{fr:"le pain",nl:"het brood",en:"the bread",es:"el pan"}],
+  ["al_ayn","الْعَيْنُ","👁️","E",{fr:"l'œil",nl:"het oog",en:"the eye",es:"el ojo"}],
+  ["al_ghazal","الْغَزَالُ","🦌","E",{fr:"la gazelle",nl:"de gazelle",en:"the gazelle",es:"la gacela"}],
+  ["al_fil","الْفِيلُ","🐘","E",{fr:"l'éléphant",nl:"de olifant",en:"the elephant",es:"el elefante"}],
+  ["al_qamar","الْقَمَرُ","🌙","E",{fr:"la lune",nl:"de maan",en:"the moon",es:"la luna"}],
+  ["al_kitab","الْكِتَابُ","📖","E",{fr:"le livre",nl:"het boek",en:"the book",es:"el libro"}],
+  ["al_masjid","الْمَسْجِدُ","🕌","E",{fr:"la mosquée",nl:"de moskee",en:"the mosque",es:"la mezquita"}],
+  ["al_hilal","الْهِلَالُ","🌒","E",{fr:"le croissant de lune",nl:"de maansikkel",en:"the crescent",es:"la media luna"}],
+  ["al_walad","الْوَلَدُ","👦","E",{fr:"le garçon",nl:"de jongen",en:"the boy",es:"el niño"}],
+  ["al_yad","الْيَدُ","✋","E",{fr:"la main",nl:"de hand",en:"the hand",es:"la mano"}],
+  ["madrasa","مَدْرَسَةٌ","🏫","F",{fr:"école",nl:"school",en:"school",es:"escuela"}],
+  ["shajara","شَجَرَةٌ","🌳","F",{fr:"arbre",nl:"boom",en:"tree",es:"árbol"}],
+  ["baqara","بَقَرَةٌ","🐄","F",{fr:"vache",nl:"koe",en:"cow",es:"vaca"}],
+  ["warda","وَرْدَةٌ","🌹","F",{fr:"rose",nl:"roos",en:"rose",es:"rosa"}],
+  ["nafidha","نَافِذَةٌ","🪟","F",{fr:"fenêtre",nl:"raam",en:"window",es:"ventana"}],
+  ["maa","مَاءٌ","💧","F",{fr:"eau",nl:"water",en:"water",es:"agua"}],
+  ["samaa","سَمَاءٌ","🌌","F",{fr:"ciel",nl:"hemel",en:"sky",es:"cielo"}],
+  ["halwa","حَلْوَى","🍬","F",{fr:"bonbons",nl:"snoep",en:"sweets",es:"dulces"}],
+].map(([id, ar, e, grp, tr]) => ({ id, ar, e, grp, tr, mod: 2 }));
+WORDS1.forEach(w => w.mod = 1);
+const WORD_GROUPS2 = [
+    { g:"D", ar:"☀️ اللام الشمسية — لا نقرأ اللام", tr:{ fr:"ال solaire : on n'entend pas le ل", nl:"Zon-ال: je hoort de ل niet", en:"Sun ال: the ل is silent", es:"ال solar: la ل no se oye" } },
+    { g:"E", ar:"🌙 اللام القمرية — نقرأ اللام", tr:{ fr:"ال lunaire : on entend le ل", nl:"Maan-ال: je hoort de ل", en:"Moon ال: the ل is heard", es:"ال lunar: la ل se oye" } },
+    { g:"F", ar:"ة ، ء ، ى", tr:{ fr:"ة, ء et ى", nl:"ة, ء en ى", en:"ة, ء and ى", es:"ة, ء y ى" } },
+];
+const wList = (m = W.mod) => m === 2 ? WORDS2 : WORDS1;
+const wordById = id => WORDS1.find(w => w.id === id) || WORDS2.find(w => w.id === id);
+// Le mot avec la règle mise en couleur : ل muet en gris (solaire), ل prononcé en vert (lunaire), ة ء ى en orange
+function wordRuleHtml(w) {
+    // \u200D (liant invisible) : garde les lettres attachées malgré le changement de couleur
+    const J = "\u200D";
+    if (w.grp === "D") return `<span class="r-mute">ا</span><span class="r-mute">ل${J}</span>${J}${w.ar.slice(2)}`;
+    if (w.grp === "E") return `ا<span class="r-say">لْ${J}</span>${J}${w.ar.slice(3)}`;
+    if (w.grp === "F") return w.ar.replace(/([ةى])/, `${J}<span class="r-end">${J}$1</span>`).replace(/ء/, `<span class="r-end">ء</span>`);
+    return w.ar;
+}
+function bi2(ar, key) {
+    const tr = currentUILang && DYNAMIC_I18N[key]?.[currentUILang];
+    return `<span class="l-ar" dir="rtl">${ar}</span>${tr ? `<span class="l-tr" dir="ltr">${tr}</span>` : ""}`;
+}
+function wordRuleNote(w) {
+    if (w.grp === "D") return `☀️ ${bi2("لامٌ شمسية: لا نقرأ اللام", "rSun")}`;
+    if (w.grp === "E") return `🌙 ${bi2("لامٌ قمرية: نقرأ اللام", "rMoon")}`;
+    if (w.ar.includes("ة")) return `🔸 ${bi2("التاء المربوطة في آخر الكلمة", "rTa")}`;
+    if (w.ar.includes("ء")) return `🔸 ${bi2("الهمزة على السطر", "rHamza")}`;
+    if (w.ar.includes("ى")) return `🔸 ${bi2("الألف المقصورة تُقرأ ألفًا", "rAlif")}`;
+    return "";
+}
 const wordMeaning = w => (currentUILang && w.tr[currentUILang]) || "";
 // Découpe un mot en lettres, chacune avec ses voyelles (ب + َ = « بَ »)
 function wordLetters(ar) {
@@ -9561,7 +9630,7 @@ function wordLetters(ar) {
     for (const ch of ar) { if (/[ً-ْٰ]/.test(ch) && out.length) out[out.length - 1] += ch; else out.push(ch); }
     return out;
 }
-const W = { prog: { learned: [], best: 0 }, idx: 0, audio: null, timers: [], q: null };
+const W = { mod: 1, prog: { learned: [], best: 0 }, idx: 0, audio: null, timers: [], q: null };
 function wordsStop() { W.timers.forEach(clearTimeout); W.timers = []; if (W.audio) { try { W.audio.pause(); } catch (e) {} W.audio = null; } }
 function wordPlay(id) {
     if (W.audio) { try { W.audio.pause(); } catch (e) {} }
@@ -9572,7 +9641,7 @@ function wordPlay(id) {
 }
 window.wordPlay = wordPlay;
 async function wordsLoad() {
-    try { const d = await getStudentData(currentUser); W.prog = Object.assign({ learned: [], best: 0 }, d.words || {}); }
+    try { const d = await getStudentData(currentUser); W.prog = Object.assign({ learned: [], best: 0, best2: 0 }, d.words || {}); }
     catch (e) { W.prog = { learned: [], best: 0 }; }
 }
 async function wordsSave() {
@@ -9585,10 +9654,25 @@ async function wordsHome() {
     const el = document.getElementById("words-root"); if (!el) return;
     el.innerHTML = `<div style="text-align:center;padding:40px">⏳</div>`;
     await wordsLoad();
-    const n = W.prog.learned.length;
-    el.innerHTML = `
+    const L = wList(), n = W.prog.learned.filter(id => L.some(w => w.id === id)).length;
+    const tabs = `<div class="w-mods">
+        <button class="${W.mod === 1 ? "on" : ""}" onclick="wordsMod(1)">1 · ${biH("اقرأ الكلمات", "wTitle")}</button>
+        <button class="${W.mod === 2 ? "on" : ""}" onclick="wordsMod(2)">2 · ${biH("قواعد القراءة", "w2Title")}</button></div>`;
+    if (W.mod === 2) {
+        el.innerHTML = tabs + `
+        <div class="games-head"><h2>☀️🌙 ${biH("قواعد القراءة", "w2Title")}</h2><p>${biH("ال الشمسية والقمرية، ة، ء، ى", "w2Sub")}</p></div>
+        <div class="w-prog"><div class="w-prog-bar"><span style="width:${Math.round(n / L.length * 100)}%"></span></div><b dir="ltr">${n} / ${L.length}</b></div>
+        <div class="games-list">
+            <div class="game-card w-c1"><div class="gc-art">📖<span>الشَّمْسُ</span></div><h3>${biH("تعلّم الكلمات", "wLearn")}</h3><p>${biH("اكتشف القاعدة في كلّ كلمة", "w2LearnS")}</p><button class="gc-play" onclick="wordsGrid()">▶</button></div>
+            <div class="game-card w-c2"><div class="gc-art">☀️<span>؟</span>🌙</div><h3>${biH("شمسية أم قمرية؟", "wSort")}</h3><p>${biH("استمع: هل تسمع اللام؟", "wSortS")}</p><button class="gc-play" onclick="wordsSortStart(false)">▶</button></div>
+            <div class="game-card w-c3"><div class="gc-art">👂<span>؟</span></div><h3>${biH("أيّ كلمة تسمع؟", "wHear")}</h3><p>${biH("استمع واختر الكلمة الصحيحة", "wHearS")}</p><button class="gc-play" onclick="wordsHearStart(false)">▶</button></div>
+            <div class="game-card w-c4"><div class="gc-art">🏅<span dir="ltr">${W.prog.best2 || 0}/10</span></div><h3>${biH("الاختبار الصغير", "wTest")}</h3><p>${biH("٨ من ١٠ = وسام الشمس والقمر", "w2TestS")}</p><button class="gc-play" onclick="wordsSortStart(true)">▶</button></div>
+        </div>`;
+        return;
+    }
+    el.innerHTML = tabs + `
         <div class="games-head"><h2>🧩 ${biH("اقرأ الكلمات", "wTitle")}</h2><p>${biH("من الحروف إلى الكلمات", "wSub")}</p></div>
-        <div class="w-prog"><div class="w-prog-bar"><span style="width:${Math.round(n / WORDS1.length * 100)}%"></span></div><b dir="ltr">${n} / ${WORDS1.length}</b></div>
+        <div class="w-prog"><div class="w-prog-bar"><span style="width:${Math.round(n / L.length * 100)}%"></span></div><b dir="ltr">${n} / ${L.length}</b></div>
         <div class="games-list">
             <div class="game-card w-c1"><div class="gc-art">📖<span>بَاب</span></div><h3>${biH("تعلّم الكلمات", "wLearn")}</h3><p>${biH("شاهد الحروف تتجمّع واستمع", "wLearnS")}</p><button class="gc-play" onclick="wordsGrid()">▶</button></div>
             <div class="game-card w-c2"><div class="gc-art">🧱<span>بـ ا ب</span></div><h3>${biH("ركّب الكلمة", "wBuild")}</h3><p>${biH("ضع الحروف في مكانها", "wBuildS")}</p><button class="gc-play" onclick="wordsBuildStart()">▶</button></div>
@@ -9597,26 +9681,29 @@ async function wordsHome() {
         </div>`;
 }
 window.wordsHome = wordsHome;
+window.wordsMod = (m) => { W.mod = m; wordsHome(); };
 
 // --- 📖 Apprendre ---
 window.wordsGrid = () => {
     wordsStop();
     const el = document.getElementById("words-root");
-    el.innerHTML = wTop(`📖 ${biH("تعلّم الكلمات", "wLearn")}`) + WORD_GROUPS.map(gr => `
-        <h3 class="w-grp">${biH(gr.ar, null) }${currentUILang ? ` · <bdi>${gr.tr[currentUILang]}</bdi>` : ""}</h3>
-        <div class="w-grid">${WORDS1.filter(w => w.grp === gr.g).map(w => `
-            <button class="w-tile ${W.prog.learned.includes(w.id) ? "on" : ""}" onclick="wordOpen('${w.id}')"><i>${w.e}</i><b>${w.ar}</b></button>`).join("")}</div>`).join("");
+    el.innerHTML = wTop(`📖 ${biH("تعلّم الكلمات", "wLearn")}`) + (W.mod === 2 ? WORD_GROUPS2 : WORD_GROUPS).map(gr => `
+        <h3 class="w-grp"><span class="l-ar" dir="rtl">${gr.ar}</span>${currentUILang ? `<span class="l-tr" dir="ltr">${gr.tr[currentUILang]}</span>` : ""}</h3>
+        <div class="w-grid ${W.mod === 2 ? "w-grid2" : ""}">${wList().filter(w => w.grp === gr.g).map(w => `
+            <button class="w-tile ${W.prog.learned.includes(w.id) ? "on" : ""}" onclick="wordOpen('${w.id}')"><i>${w.e}</i><b>${W.mod === 2 ? wordRuleHtml(w) : w.ar}</b></button>`).join("")}</div>`).join("");
 };
 window.wordOpen = (id) => {
     wordsStop();
-    W.idx = WORDS1.findIndex(w => w.id === id);
-    const w = WORDS1[W.idx], parts = wordLetters(w.ar), learned = W.prog.learned.includes(w.id);
+    const w0 = wordById(id); W.mod = w0.mod;
+    const L = wList(); W.idx = L.findIndex(w => w.id === id);
+    const w = L[W.idx], parts = wordLetters(w.ar), learned = W.prog.learned.includes(w.id);
     const el = document.getElementById("words-root");
     el.innerHTML = wTop(`${w.e}`) + `
         <div class="w-card">
             <div class="w-parts">${parts.map((p, i) => `<span class="w-part" style="animation-delay:${i * .45}s">${p}</span>`).join("")}</div>
             <div class="w-arrow" style="animation-delay:${parts.length * .45}s">⬇</div>
-            <div class="w-word" style="animation-delay:${parts.length * .45 + .3}s">${w.ar}</div>
+            <div class="w-word" style="animation-delay:${parts.length * .45 + .3}s">${w.mod === 2 ? wordRuleHtml(w) : w.ar}</div>
+            ${w.mod === 2 ? `<div class="w-rule">${wordRuleNote(w)}</div>` : ""}
             <div class="w-emoji">${w.e}</div>
             ${wordMeaning(w) ? `<div class="w-mean">${wordMeaning(w)}</div>` : ""}
             <div class="w-btns">
@@ -9625,22 +9712,22 @@ window.wordOpen = (id) => {
             </div>
             <div class="w-nav">
                 <button class="bal-back" onclick="wordStep(1)">➡</button>
-                <span dir="ltr">${W.idx + 1} / ${WORDS1.length}</span>
+                <span dir="ltr">${W.idx + 1} / ${L.length}</span>
                 <button class="bal-back" onclick="wordStep(-1)">⬅</button>
             </div>
         </div>`;
     W.timers.push(setTimeout(() => wordPlay(w.id), parts.length * 450 + 500));
 };
-window.wordStep = (d) => { const i = (W.idx + d + WORDS1.length) % WORDS1.length; wordOpen(WORDS1[i].id); };
+window.wordStep = (d) => { const L = wList(), i = (W.idx + d + L.length) % L.length; wordOpen(L[i].id); };
 window.wordLearned = async () => {
-    const w = WORDS1[W.idx];
+    const L = wList(), w = L[W.idx];
     if (!W.prog.learned.includes(w.id)) {
         W.prog.learned.push(w.id);
         gameEvent("wordLearn");
         await wordsSave();
         gameConfetti?.();
     }
-    if (W.idx < WORDS1.length - 1) wordStep(1); else wordsGrid();
+    if (W.idx < L.length - 1) wordStep(1); else wordsGrid();
 };
 
 // --- 🧱 Construis le mot ---
@@ -9678,24 +9765,63 @@ window.wordsPick = (k, p) => {
     } else { c.miss = true; btn.classList.remove("wobble"); void btn.offsetWidth; btn.classList.add("wobble"); gameSound("no"); }
 };
 
+// --- ☀️🌙 Solaire ou lunaire ? (et le petit test du module 2 : 10 mots, 8 bons = badge 🌗) ---
+window.wordsSortStart = (test) => {
+    const pool = WORDS2.filter(w => w.grp === "D" || w.grp === "E");
+    W.q = { mode: "sort", mod: 2, test, round: 0, total: 10, score: 0, list: shuffle([...pool]).slice(0, 10) };
+    wordsSortRound();
+};
+function wordsSortRound() {
+    wordsStop();
+    const q = W.q; if (q.round >= q.total) return wordsEnd(q.test ? `🏅 ${biH("الاختبار الصغير", "wTest")}` : `☀️🌙 ${biH("شمسية أم قمرية؟", "wSort")}`, q.score, q.total);
+    const w = q.list[q.round];
+    q.cur = { w, done: false };
+    const el = document.getElementById("words-root");
+    el.innerHTML = wTop(`${q.test ? "🏅" : "☀️🌙"} <span dir="ltr">${q.round + 1} / ${q.total}</span>`) + `
+        <div class="w-card">
+            <div class="w-emoji">${w.e}</div>
+            <div class="w-word w-word-now">${w.ar}</div>
+            <button class="bal-listen" onclick="wordPlay('${w.id}')">🔊 ${biH("استمع", "wListen")}</button>
+            <p class="w-q">${bi2("هل تسمع اللام؟", "wSortQ")}</p>
+            <div class="w-sort">
+                <button class="w-sun" id="wsD" onclick="wordsSortAnswer('D')">☀️<b>${bi2("شمسية", "wSun")}</b><small>${bi2("لا أسمع اللام", "wSunS")}</small></button>
+                <button class="w-moon" id="wsE" onclick="wordsSortAnswer('E')">🌙<b>${bi2("قمرية", "wMoonW")}</b><small>${bi2("أسمع اللام", "wMoonS")}</small></button>
+            </div>
+        </div>`;
+    W.timers.push(setTimeout(() => wordPlay(w.id), 400));
+}
+window.wordsSortAnswer = (g) => {
+    const q = W.q, c = q.cur; if (c.done) return;
+    const ok = g === c.w.grp, b = document.getElementById("ws" + g);
+    if (ok || q.test) {
+        c.done = true;
+        b.classList.add(ok ? "ok" : "bad"); if (!ok) document.getElementById("ws" + c.w.grp).classList.add("ok");
+        if (ok && !c.miss) q.score++;
+        if (ok && !q.test) gameEvent("wordRight");
+        gameSound(ok ? "ok" : "no");
+        const word = document.querySelector(".w-word-now"); if (word) word.innerHTML = wordRuleHtml(c.w);
+        W.timers.push(setTimeout(() => { q.round++; wordsSortRound(); }, ok ? 1300 : 2000));
+    } else { c.miss = true; b.classList.add("bad"); b.disabled = true; gameSound("no"); }
+};
+
 // --- 👂 Quel mot entends-tu ? (et le petit test : 10 questions, 8 bonnes = réussi) ---
 window.wordsHearStart = (test) => {
-    const pool = WORDS1;
-    W.q = { test, round: 0, total: test ? 10 : 8, score: 0, list: shuffle([...pool]).slice(0, test ? 10 : 8) };
+    const pool = wList();
+    W.q = { mod: W.mod, test, round: 0, total: test ? 10 : 8, score: 0, list: shuffle([...pool]).slice(0, test ? 10 : 8) };
     wordsHearRound();
 };
 function wordsHearRound() {
     wordsStop();
     const q = W.q; if (q.round >= q.total) return wordsEnd(q.test ? `🏅 ${biH("الاختبار الصغير", "wTest")}` : `👂 ${biH("أيّ كلمة تسمع؟", "wHear")}`, q.score, q.total);
     const w = q.list[q.round];
-    const others = shuffle(WORDS1.filter(x => x.id !== w.id && (x.grp === w.grp || Math.random() < .3))).slice(0, 3);
+    const others = shuffle(wList(q.mod).filter(x => x.id !== w.id && (x.grp === w.grp || Math.random() < .3))).slice(0, 3);
     const opts = shuffle([w, ...others]);
     q.cur = { w, done: false };
     const el = document.getElementById("words-root");
     el.innerHTML = wTop(`${q.test ? "🏅" : "👂"} <span dir="ltr">${q.round + 1} / ${q.total}</span>`) + `
         <div class="w-card">
             <button class="bal-listen w-bigear" onclick="wordPlay('${w.id}')">🔊 ${biH("استمع", "wListen")}</button>
-            <div class="w-opts">${opts.map(o => `<button class="w-opt" id="wo-${o.id}" onclick="wordsAnswer('${o.id}')">${o.ar}</button>`).join("")}</div>
+            <div class="w-opts ${q.mod === 2 ? "w-opts2" : ""}">${opts.map(o => `<button class="w-opt" id="wo-${o.id}" onclick="wordsAnswer('${o.id}')">${o.ar}</button>`).join("")}</div>
         </div>`;
     W.timers.push(setTimeout(() => wordPlay(w.id), 400));
 }
@@ -9716,7 +9842,10 @@ window.wordsAnswer = (id) => {
 async function wordsEnd(title, score, total) {
     wordsStop();
     const q = W.q, pass = q.test && score >= 8;
-    if (q.test) {
+    if (q.test && q.mode === "sort") {
+        if (score > (W.prog.best2 || 0)) { W.prog.best2 = score; await wordsSave(); }
+        gameEvent("alTest", { pass });
+    } else if (q.test) {
         if (score > (W.prog.best || 0)) { W.prog.best = score; await wordsSave(); }
         gameEvent("wordTest", { pass });
     }
@@ -9725,9 +9854,9 @@ async function wordsEnd(title, score, total) {
         <div class="ge-emoji">${pass ? "🏅" : score >= total * .7 ? "🌟" : "💪"}</div>
         <h2>${title}</h2>
         <p class="ge-score" dir="ltr">${score} / ${total}</p>
-        ${q.test ? `<p class="ge-cap">${pass ? biH("نجحت! أنت قارئ كلمات", "wPass") : biH("تحتاج ٨ من ١٠ — حاول مرّة أخرى", "wRetry")}</p>` : ""}
+        ${q.test ? `<p class="ge-cap">${pass ? (q.mode === "sort" ? biH("نجحت! تعرف الشمسية والقمرية", "w2Pass") : biH("نجحت! أنت قارئ كلمات", "wPass")) : biH("تحتاج ٨ من ١٠ — حاول مرّة أخرى", "wRetry")}</p>` : ""}
         <div class="ge-btns">
-            <button class="gc-play" onclick="${q.test ? "wordsHearStart(true)" : q.mode === "build" ? "wordsBuildStart()" : "wordsHearStart(false)"}">🔁 ${biH("مرّة أخرى", "gAgain")}</button>
+            <button class="gc-play" onclick="${q.mode === "sort" ? `wordsSortStart(${!!q.test})` : q.test ? "wordsHearStart(true)" : q.mode === "build" ? "wordsBuildStart()" : "wordsHearStart(false)"}">🔁 ${biH("مرّة أخرى", "gAgain")}</button>
             <button class="gc-play gc-hard" onclick="wordsHome()">🏠</button>
         </div></div>`;
     if (pass || score === total) gameConfetti?.();
@@ -9747,6 +9876,23 @@ Object.assign(DYNAMIC_I18N, {
     wListen: { fr:"Écouter", nl:"Luisteren", en:"Listen", es:"Escuchar" },
     wGotIt:  { fr:"Je l'ai lu !", nl:"Ik heb het gelezen!", en:"I read it!", es:"¡Lo he leído!" },
     wPass:   { fr:"Réussi ! Tu es un lecteur de mots", nl:"Gelukt! Je bent een woordenlezer", en:"Passed! You're a word reader", es:"¡Aprobado! Eres un lector de palabras" },
+    w2Title: { fr:"Les règles de lecture", nl:"De leesregels", en:"Reading rules", es:"Reglas de lectura" },
+    w2Sub:   { fr:"ال solaire et lunaire, ة, ء, ى", nl:"Zon- en maan-ال, ة, ء, ى", en:"Sun and moon ال, ة, ء, ى", es:"ال solar y lunar, ة, ء, ى" },
+    w2LearnS:{ fr:"Découvre la règle dans chaque mot", nl:"Ontdek de regel in elk woord", en:"Discover the rule in each word", es:"Descubre la regla en cada palabra" },
+    w2TestS: { fr:"8 sur 10 = badge Soleil et lune", nl:"8 op 10 = badge Zon en maan", en:"8 out of 10 = Sun and moon badge", es:"8 de 10 = insignia Sol y luna" },
+    w2Pass:  { fr:"Réussi ! Tu reconnais le soleil et la lune", nl:"Gelukt! Je herkent zon en maan", en:"Passed! You know sun and moon", es:"¡Aprobado! Reconoces sol y luna" },
+    wSort:   { fr:"Solaire ou lunaire ?", nl:"Zon of maan?", en:"Sun or moon?", es:"¿Solar o lunar?" },
+    wSortS:  { fr:"Écoute : entends-tu le ل ?", nl:"Luister: hoor je de ل?", en:"Listen: do you hear the ل?", es:"Escucha: ¿oyes la ل?" },
+    wSortQ:  { fr:"Entends-tu le ل ?", nl:"Hoor je de ل?", en:"Do you hear the ل?", es:"¿Oyes la ل?" },
+    wSun:    { fr:"Solaire", nl:"Zon", en:"Sun", es:"Solar" },
+    wSunS:   { fr:"Je n'entends pas le ل", nl:"Ik hoor de ل niet", en:"I don't hear the ل", es:"No oigo la ل" },
+    wMoonW:  { fr:"Lunaire", nl:"Maan", en:"Moon", es:"Lunar" },
+    wMoonS:  { fr:"J'entends le ل", nl:"Ik hoor de ل", en:"I hear the ل", es:"Oigo la ل" },
+    rSun:    { fr:"ل solaire : on ne lit pas le ل", nl:"Zon-ل: de ل lees je niet", en:"Sun ل: the ل is not read", es:"ل solar: la ل no se lee" },
+    rMoon:   { fr:"ل lunaire : on lit le ل", nl:"Maan-ل: de ل lees je wel", en:"Moon ل: the ل is read", es:"ل lunar: la ل se lee" },
+    rTa:     { fr:"Le ة à la fin du mot", nl:"De ة aan het einde van het woord", en:"The ة at the end of the word", es:"La ة al final de la palabra" },
+    rHamza:  { fr:"Le ء sur la ligne", nl:"De ء op de lijn", en:"The ء on the line", es:"La ء sobre la línea" },
+    rAlif:   { fr:"Le ى se lit comme un alif", nl:"De ى lees je als een alif", en:"The ى is read like an alif", es:"La ى se lee como un alif" },
     gAgain:  { fr:"Encore", nl:"Nog eens", en:"Again", es:"Otra vez" },
     wRetry:  { fr:"Il faut 8 sur 10, essaie encore", nl:"Je hebt 8 op 10 nodig, probeer opnieuw", en:"You need 8 out of 10, try again", es:"Necesitas 8 de 10, inténtalo otra vez" },
 });
