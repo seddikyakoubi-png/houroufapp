@@ -3005,3 +3005,13 @@ body.tour-on .kid-buddy { display: none; }
 .lvl2-bar span { display: block; height: 100%; background: linear-gradient(90deg, #FFB347, #FF8C42); border-radius: 8px; }
 .lvl2-lab .l-ar { font-size: 16px; font-weight: 800; color: #3D348B; } .lvl2-lab .l-tr { font-size: 13px; color: #6b6590; }
 .lvl2-card .lvl2-best { display: inline-block; margin-top: 6px; font-size: 14px; font-weight: 800; }
+
+/* 🎚️ Niveau de l'élève : cadenas, bandeau de révision, pastille côté prof */
+.lvl-btn { position: relative; }
+.lvl-btn.lvl-locked { opacity: .55; filter: grayscale(.5); }
+.lvl-lock { position: absolute; top: -8px; inset-inline-end: -6px; font-size: 22px; background: #fff; border-radius: 50%; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,.15); }
+.lvl-rev-banner { margin: -2px 15px 10px; padding: 8px 12px; border-radius: 14px; background: #FFF4E8; border: 2px dashed #FFB347; color: #8a4b00; font-weight: 800; text-align: center; }
+.lvl-rev-banner .l-ar { font-size: 15px; } .lvl-rev-banner .l-tr { font-size: 13px; }
+.lvl-pill { margin-inline-start: 6px; border: none; border-radius: 12px; padding: 2px 9px; font-size: 12px; font-weight: 800; cursor: pointer; font-family: 'Tajawal', sans-serif; vertical-align: middle; }
+.lvl-pill-1 { background: #FFE3E0; color: #C62828; }
+.lvl-pill-2 { background: #FFE9CC; color: #B35C00; }

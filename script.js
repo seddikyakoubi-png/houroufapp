@@ -1739,7 +1739,7 @@ async function loadTeacherDashboard(){
             const hasPin = data.pin ? "🔐" : "🔓";
             const pinBtn = `<button class="btn-pin-student" onclick="setPinForStudent('${id}', '${name}')" title="Code personnel">${hasPin}</button>`;
             const msgBtn = window._famParentMode ? "" : `<button class="btn-pin-student" onclick="openMessageModal('${id}', '${name}')" title="Envoyer un message au parent">✉️</button>`;
-            return `<tr><td><strong>${name}</strong>${gameSummaryHtml(data)}</td><td><div class="progress-mini"><div class="progress-mini-bar"><div class="progress-mini-fill" style="width:${pct}%"></div></div><span>${pct}%</span></div></td><td>${avgS}${avgS!=="-"?"%":""} (${sc.length})</td><td>${harakatCellHtml(data)}</td><td><button class="qn-open" onclick="showQuranNames('${id}', '${name.replace(/'/g, "\\'")}')">📖 ${quranSourahsCompleted(data)} ✅</button></td><td>${date}</td><td style="display:flex;gap:6px">${pinBtn}${msgBtn}<button class="btn-reset-student" onclick="resetOneStudent('${id}')">🔄</button></td></tr>`;}).join("");
+            return `<tr><td><strong>${name}</strong>${levelPillHtml(id, data)}${gameSummaryHtml(data)}</td><td><div class="progress-mini"><div class="progress-mini-bar"><div class="progress-mini-fill" style="width:${pct}%"></div></div><span>${pct}%</span></div></td><td>${avgS}${avgS!=="-"?"%":""} (${sc.length})</td><td>${harakatCellHtml(data)}</td><td><button class="qn-open" onclick="showQuranNames('${id}', '${name.replace(/'/g, "\\'")}')">📖 ${quranSourahsCompleted(data)} ✅</button></td><td>${date}</td><td style="display:flex;gap:6px">${pinBtn}${msgBtn}<button class="btn-reset-student" onclick="resetOneStudent('${id}')">🔄</button></td></tr>`;}).join("");
 
     // Draw charts
     setTimeout(() => {
@@ -2385,7 +2385,7 @@ async function saLoadStats(){
         :mine.map(([id,data])=>{
             let name=id;
             if(data.schoolId&&data.classId){const prefix=data.schoolId+"_"+data.classId+"_";if(id.startsWith(prefix))name=id.slice(prefix.length);else name=id.split("_").slice(4).join(" ")||id.split("_").slice(2).join(" ");}else{name=id.split("_").slice(2).join(" ");}const cls=school?.classes?.[data.classId]?.name||"?";const pct=Math.round(data.learned.length/lettres.length*100);const sc=data.quizScores||[];const avgS=sc.length>0?Math.round(sc.reduce((a,s)=>a+(s.score/s.total*100),0)/sc.length):"-";const date=data.lastActivity?new Date(data.lastActivity).toLocaleDateString("fr-FR"):"Jamais";const qPct=quranPct(data);const qDone=quranSourahsCompleted(data);
-            return `<tr><td>${name}</td><td>${cls}</td><td><div class="progress-mini"><div class="progress-mini-bar"><div class="progress-mini-fill" style="width:${pct}%"></div></div><span>${pct}%</span></div></td><td>${avgS}${avgS!=="-"?"%":""} (${sc.length})</td><td>${date}</td><td><div class="progress-mini"><div class="progress-mini-bar"><div class="progress-mini-fill" style="width:${qPct}%;background:#43e97b"></div></div><span>${qPct}%</span></div><button class="qn-open" onclick="showQuranNames('${id}', '${name.replace(/'/g, "\\'")}')">📖 ${qDone} ✅</button></td><td>${harakatCellHtml(data)}</td><td><button class="btn-pin-student" onclick="openMessageModal('${id}', '${name}')" title="Envoyer un message au parent">✉️</button></td></tr>`;}).join("");
+            return `<tr><td>${name}${levelPillHtml(id, data)}</td><td>${cls}</td><td><div class="progress-mini"><div class="progress-mini-bar"><div class="progress-mini-fill" style="width:${pct}%"></div></div><span>${pct}%</span></div></td><td>${avgS}${avgS!=="-"?"%":""} (${sc.length})</td><td>${date}</td><td><div class="progress-mini"><div class="progress-mini-bar"><div class="progress-mini-fill" style="width:${qPct}%;background:#43e97b"></div></div><span>${qPct}%</span></div><button class="qn-open" onclick="showQuranNames('${id}', '${name.replace(/'/g, "\\'")}')">📖 ${qDone} ✅</button></td><td>${harakatCellHtml(data)}</td><td><button class="btn-pin-student" onclick="openMessageModal('${id}', '${name}')" title="Envoyer un message au parent">✉️</button></td></tr>`;}).join("");
 
     // Draw charts
     setTimeout(() => {
@@ -4254,6 +4254,7 @@ function gameSave() {
 // Point d'entrée unique : chaque action de l'élève appelle gameEvent(...)
 function gameEvent(type, info = {}) {
     if (!gameActive() || window._tourRunning) return;
+    if (levelRevisionNoStars(type)) { gameMark(type); levelRevisionHint(); return; }
     gameMark(type);
     const g = _game;
     gameRollover();
@@ -9983,4 +9984,85 @@ Object.assign(DYNAMIC_I18N, {
     lvl2:      { fr:"Niveau 2 · Les mots", nl:"Niveau 2 · De woorden", en:"Level 2 · Words", es:"Nivel 2 · Las palabras" },
     lvlWords:  { fr:"mots lus", nl:"woorden gelezen", en:"words read", es:"palabras leídas" },
     lvlRules:  { fr:"mots avec leur règle", nl:"woorden met hun regel", en:"words with their rule", es:"palabras con su regla" },
+});
+
+
+// ============================================================
+//  🎚️ NIVEAU DE L'ÉLÈVE (fixé par le professeur, le directeur ou le parent)
+//  eleves/<id>.niveau = 1 (par défaut) ou 2
+//  · Niveau 1 : le niveau 2 est verrouillé 🔒
+//  · Niveau 2 : ouvre directement le niveau 2 ; il peut réviser le niveau 1, mais sans gagner d'étoiles
+//    (sauf exercices du professeur et Coran, communs aux deux niveaux)
+// ============================================================
+let _studentLevel = 1;
+const studentLevel = () => (isDemoMode ? 2 : _studentLevel);
+function levelRevisionNoStars(type) {
+    if (currentRole !== "student" || studentLevel() !== 2 || _menuLevel !== 1) return false;
+    if (type === "exercise") return false;
+    const inLetter = document.getElementById("screen-letter")?.classList.contains("active");
+    const act = document.querySelector("#screen-menu .tab-btn.active")?.id || "";
+    if (!inLetter && /quran|exercises/.test(act)) return false;
+    return true;
+}
+let _revHintAt = 0;
+function levelRevisionHint() {
+    if (Date.now() - _revHintAt < 60000) return; _revHintAt = Date.now();
+    gameToast(`🔁 ${bi("مراجعة: النجوم في المستوى الثاني", "lvlRevToast")}`);
+}
+function levelPillHtml(id, data) {
+    const n = data?.niveau === 2 ? 2 : 1;
+    return ` <button class="lvl-pill lvl-pill-${n}" onclick="setStudentLevel('${id}', ${n === 2 ? 1 : 2}, this)" title="${bi("غيّر المستوى", "lvlChange")}">${n === 2 ? "٢" : "١"} · ${bi(n === 2 ? "الكلمات" : "الحروف", n === 2 ? "lvl2" : "lvl1")}</button>`;
+}
+window.setStudentLevel = async (id, n, btn) => {
+    const msg = n === 2 ? bi("فتح المستوى الثاني لهذا التلميذ؟", "lvlAskOpen") : bi("إرجاع هذا التلميذ إلى المستوى الأول؟", "lvlAskBack");
+    if (!confirm(msg)) return;
+    try {
+        await setDoc(doc(db, "eleves", id), { niveau: n }, { merge: true });
+        if (btn) btn.outerHTML = levelPillHtml(id, { niveau: n });
+    } catch (e) { alert("❌ " + e.message); }
+};
+// Au chargement du menu élève : on lit son niveau, on verrouille ou on ouvre
+const _showMenuStu = window.showMenu;
+window.showMenu = async () => {
+    if (currentRole === "student" && !isDemoMode) {
+        try { const d = await getStudentData(currentUser); _studentLevel = d.niveau === 2 ? 2 : 1; } catch (e) {}
+        // première ouverture de la session : on ouvre le niveau de l'élève
+        if (!window._lvlOpened) { window._lvlOpened = currentUser; try { localStorage.setItem(levelKey(), String(_studentLevel)); } catch (e) {} }
+        if (_studentLevel === 1) { try { localStorage.setItem(levelKey(), "1"); } catch (e) {} }
+    }
+    await _showMenuStu();
+};
+const _setMenuLevelBase = window.setMenuLevel;
+window.setMenuLevel = (n) => {
+    if (n === 2 && currentRole === "student" && studentLevel() < 2) {
+        gameOpenSheet(`<h2>🔒 ${biH("المستوى الثاني", "lvlLockedT")}</h2>
+            <p class="gb-sheet-sub" style="font-size:17px">${biH("سيفتحه لك معلّمك عندما تُتقن الحروف. واصل التعلّم!", "lvlLockedS")}</p>
+            <div dir="ltr" style="font-size:54px;text-align:center">📖 ➡️ 🧩</div>`);
+        return;
+    }
+    _setMenuLevelBase(n);
+};
+// Le bouton du niveau 2 affiche un cadenas pour l'élève du niveau 1 ; bandeau « révision » pour l'élève du niveau 2 au niveau 1
+const _applyMenuLevelBase = applyMenuLevel;
+applyMenuLevel = function () {
+    _applyMenuLevelBase();
+    const b2 = document.getElementById("lvl-btn-2");
+    if (b2 && currentRole === "student") b2.classList.toggle("lvl-locked", studentLevel() < 2);
+    if (b2 && studentLevel() < 2 && !b2.querySelector(".lvl-lock")) b2.insertAdjacentHTML("beforeend", `<span class="lvl-lock">🔒</span>`);
+    let rev = document.getElementById("lvl-rev-banner");
+    const show = currentRole === "student" && studentLevel() === 2 && _menuLevel === 1;
+    if (show && !rev) { rev = document.createElement("div"); rev.id = "lvl-rev-banner"; rev.className = "lvl-rev-banner"; document.getElementById("lvl-switch")?.after(rev); }
+    if (rev) { rev.classList.toggle("hidden", !show); rev.innerHTML = `🔁 ${bi2("مراجعة المستوى الأول — النجوم تُربح في المستوى الثاني", "lvlRevBanner")}`; }
+};
+// Logout : on oublie le niveau de la session
+const _logoutLvl = window.logout;
+window.logout = (...a) => { window._lvlOpened = null; _studentLevel = 1; return _logoutLvl?.(...a); };
+Object.assign(DYNAMIC_I18N, {
+    lvlRevToast:  { fr:"Révision : les étoiles se gagnent au niveau 2", nl:"Herhaling: sterren verdien je in niveau 2", en:"Review: stars are earned in level 2", es:"Repaso: las estrellas se ganan en el nivel 2" },
+    lvlRevBanner: { fr:"Révision du niveau 1 — les étoiles se gagnent au niveau 2", nl:"Herhaling van niveau 1 — sterren verdien je in niveau 2", en:"Level 1 review — stars are earned in level 2", es:"Repaso del nivel 1 — las estrellas se ganan en el nivel 2" },
+    lvlChange:    { fr:"Changer le niveau", nl:"Niveau wijzigen", en:"Change level", es:"Cambiar el nivel" },
+    lvlAskOpen:   { fr:"Ouvrir le niveau 2 pour cet élève ?", nl:"Niveau 2 openen voor deze leerling?", en:"Open level 2 for this pupil?", es:"¿Abrir el nivel 2 para este alumno?" },
+    lvlAskBack:   { fr:"Remettre cet élève au niveau 1 ?", nl:"Deze leerling terugzetten naar niveau 1?", en:"Move this pupil back to level 1?", es:"¿Devolver a este alumno al nivel 1?" },
+    lvlLockedT:   { fr:"Niveau 2", nl:"Niveau 2", en:"Level 2", es:"Nivel 2" },
+    lvlLockedS:   { fr:"Ton professeur l'ouvrira quand tu maîtriseras les lettres. Continue d'apprendre !", nl:"Je leraar opent het als je de letters beheerst. Blijf leren!", en:"Your teacher will open it once you master the letters. Keep learning!", es:"Tu profesor lo abrirá cuando domines las letras. ¡Sigue aprendiendo!" },
 });
