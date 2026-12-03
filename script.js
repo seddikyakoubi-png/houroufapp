@@ -233,6 +233,7 @@ function quranSourahsCompleted(data){
 }
 const saveStudentData = async (id,d)=> {
     if (id === currentUser && window._game) d.game = window._game; // l'état du jeu n'est jamais écrasé par une ancienne copie
+    if (id === currentUser && d.niveau === undefined && typeof _studentLevel !== "undefined" && _studentLevel === 2) d.niveau = 2; // le niveau donné par le prof n'est jamais effacé
     if (isDemoMode && id === "demo_student") { window._demoStudent = JSON.parse(JSON.stringify(d)); return; }
     await authReady; return setDoc(doc(db,"eleves",id),d);
 };
@@ -998,7 +999,8 @@ window.loginStudent = async () => {
     const learnTab = document.getElementById("tab-learn");
     if(learnBtn) learnBtn.classList.add("active");
     if(learnTab) learnTab.classList.remove("hidden");
-    await buildMenu(); await updateProgress();
+    window._lvlOpened = null;               // nouvelle connexion : on relit le niveau fixé par le professeur
+    await window.showMenu();               // (passe par la lecture du niveau de l'élève et l'ouverture du bon niveau)
 };
 
 // ✅ Connexion parent : mêmes identifiants que l'élève (code école + classe + nom + PIN),
