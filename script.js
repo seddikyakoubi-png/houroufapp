@@ -9719,6 +9719,12 @@ function wordLetters(ar) {
     return out;
 }
 const W = { mod: 1, prog: { learned: [], best: 0 }, idx: 0, audio: null, timers: [], q: null };
+// Passe à la suite seulement quand le mot en cours a fini d'être prononcé (sinon la fin du mot était coupée)
+function wordAfter(fn, minMs) {
+    const t0 = Date.now();
+    const go = () => { const a = W.audio; if (a && !a.ended && !a.paused && Date.now() - t0 < 5000) return W.timers.push(setTimeout(go, 120)); W.timers.push(setTimeout(fn, 250)); };
+    W.timers.push(setTimeout(go, minMs));
+}
 function wordsStop() { W.timers.forEach(clearTimeout); W.timers = []; if (W.audio) { try { W.audio.pause(); } catch (e) {} W.audio = null; } }
 function wordPlay(id) {
     if (W.audio) { try { W.audio.pause(); } catch (e) {} }
@@ -9827,7 +9833,7 @@ window.wordLearned = async () => {
         await wordsSave();
         gameConfetti?.();
     }
-    if (W.idx < L.length - 1) wordStep(1); else wordsGrid();
+    wordAfter(() => { if (W.idx < L.length - 1) wordStep(1); else wordsGrid(); }, 150);
 };
 
 // --- 🧱 Construis le mot ---
@@ -9860,7 +9866,7 @@ window.wordsPick = (k, p) => {
             gameEvent("wordRight"); gameSound("ok");
             document.querySelector(".w-slots").classList.add("w-win");
             W.timers.push(setTimeout(() => wordPlay(c.w.id), 200));
-            W.timers.push(setTimeout(() => { W.q.round++; wordsBuildRound(); }, 1900));
+            wordAfter(() => { W.q.round++; wordsBuildRound(); }, 1900);
         }
     } else { c.miss = true; btn.classList.remove("wobble"); void btn.offsetWidth; btn.classList.add("wobble"); gameSound("no"); }
 };
@@ -9900,7 +9906,7 @@ window.wordsSortAnswer = (g) => {
         if (ok && !q.test) gameEvent("wordRight");
         gameSound(ok ? "ok" : "no");
         const word = document.querySelector(".w-word-now"); if (word) word.innerHTML = wordRuleHtml(c.w);
-        W.timers.push(setTimeout(() => { q.round++; wordsSortRound(); }, ok ? 1300 : 2000));
+        wordAfter(() => { q.round++; wordsSortRound(); }, ok ? 1300 : 2000);
     } else { c.miss = true; b.classList.add("bad"); b.disabled = true; gameSound("no"); }
 };
 
@@ -9964,11 +9970,11 @@ window.wordsAnswer = (id) => {
         gameSound("ok");
         const next = q.mode === "pic" ? wordsPicRound : wordsHearRound;
         if (q.mode === "pic") W.timers.push(setTimeout(() => wordPlay(c.w.id), 250));
-        W.timers.push(setTimeout(() => { q.round++; next(); }, q.mode === "pic" ? 1600 : 1100));
+        wordAfter(() => { q.round++; next(); }, q.mode === "pic" ? 1300 : 1100);
     } else if (q.test) {
         c.done = true; b.classList.add("bad"); document.getElementById("wo-" + c.w.id).classList.add("ok"); gameSound("no");
         const next = q.mode === "pic" ? wordsPicRound : wordsHearRound;
-        W.timers.push(setTimeout(() => { q.round++; next(); }, 1500));
+        wordAfter(() => { q.round++; next(); }, 1500);
     } else { c.miss = true; b.classList.add("bad"); b.disabled = true; gameSound("no"); }
 };
 async function wordsEnd(title, score, total) {
