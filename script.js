@@ -293,6 +293,7 @@ const FEATURE_I18N = {
     "tab-btn-trace":      { emoji:"✏️", ar:"أتتبع",  fr:"Tracé",            nl:"Natrekken",        en:"Tracing",     es:"Trazado" },
     "tab-btn-exercises":  { emoji:"📋", ar:"تمارين", fr:"Exercices",        nl:"Oefeningen",       en:"Exercises",   es:"Ejercicios" },
     "tab-btn-words":      { emoji:"🧩", ar:"اقرأ الكلمات", fr:"Lire des mots", nl:"Woorden lezen", en:"Reading words", es:"Leer palabras" },
+    "tab-btn-themes":     { emoji:"🎨", ar:"مفردات حسب المواضيع", fr:"Vocabulaire par thèmes", nl:"Woordenschat per thema", en:"Vocabulary by theme", es:"Vocabulario por temas" },
     "tab-btn-rules":      { emoji:"☀️", ar:"قواعد القراءة", fr:"Règles de lecture", nl:"Leesregels", en:"Reading rules", es:"Reglas de lectura" },
     "tab-btn-vocab":      { emoji:"🗂️", ar:"مفردات", fr:"Vocabulaire",      nl:"Woordenschat",     en:"Vocabulary",  es:"Vocabulario" },
     "tab-btn-quran":      { emoji:"🕌", ar:"القرآن", fr:"Coran",            nl:"Koran",            en:"Quran",       es:"Corán" },
@@ -4174,6 +4175,7 @@ const GAME_CHALLENGES = [
 const HK_CAT_TOTAL = () => Object.fromEntries(Object.keys(HK_CATS).map(c => [c, hkAllSyllables(HK_CATS[c].keys).length]));
 const GAME_BADGES = [
     { id:"words10", e:"🧩", ar:"١٠ كلمات", tr:{ fr:"10 mots lus", nl:"10 woorden gelezen", en:"10 words read", es:"10 palabras leídas" }, t:g => (g.c.wordsRead || 0) >= 10 },
+    { id:"themes7", e:"🎨", ar:"المواضيع السبعة", tr:{ fr:"Les 7 thèmes", nl:"De 7 thema's", en:"The 7 themes", es:"Los 7 temas" }, t:g => !!g.c.themesAll },
     { id:"alTest", e:"🌗", ar:"الشمس والقمر", tr:{ fr:"Soleil et lune", nl:"Zon en maan", en:"Sun and moon", es:"Sol y luna" }, t:g => !!g.c.alTestOk },
     { id:"wordsTest", e:"📖", ar:"قارئ الكلمات", tr:{ fr:"Lecteur de mots", nl:"Woordenlezer", en:"Word reader", es:"Lector de palabras" }, t:g => !!g.c.wordTestOk },
     { id:"games10", e:"🎮", ar:"١٠ ألعاب", tr:{ fr:"10 jeux terminés", nl:"10 spellen gespeeld", en:"10 games finished", es:"10 juegos terminados" }, t:g => (g.c.games || 0) >= 10 },
@@ -4276,6 +4278,7 @@ function gameEvent(type, info = {}) {
         // 🧩 Niveau 2 · module 1 « Lire des mots »
         case "wordLearn": g.c.wordsRead = (g.c.wordsRead || 0) + 1; xp = 5; break;
         case "wordRight": xp = Math.max(0, Math.min(2, 60 - (g.dayWords || 0))); g.dayWords = (g.dayWords || 0) + xp; break;
+        case "themeTest": g.c.themeTests = (g.c.themeTests || 0) + 1; xp = info.pass ? 20 : 5; if (info.pass) gameSound("win"); if (info.all) g.c.themesAll = 1; break;
         case "alTest":    g.c.alTests = (g.c.alTests || 0) + 1; xp = info.pass ? 20 : 5; if (info.pass) { g.c.alTestOk = 1; gameSound("win"); } break;
         case "wordTest":  g.c.wordTests = (g.c.wordTests || 0) + 1; xp = info.pass ? 20 : 5; if (info.pass) { g.c.wordTestOk = 1; gameSound("win"); } break;
         // 🎮 Mini-jeux (ballons, memory) : plafond quotidien pour garder l'équilibre avec l'apprentissage
@@ -9604,8 +9607,89 @@ const WORD_GROUPS2 = [
     { g:"E", ar:"🌙 اللام القمرية — نقرأ اللام", tr:{ fr:"ال lunaire : on entend le ل", nl:"Maan-ال: je hoort de ل", en:"Moon ال: the ل is heard", es:"ال lunar: la ل se oye" } },
     { g:"F", ar:"ة ، ء ، ى", tr:{ fr:"ة, ء et ى", nl:"ة, ء en ى", en:"ة, ء and ى", es:"ة, ء y ى" } },
 ];
-const wList = (m = W.mod) => m === 2 ? WORDS2 : WORDS1;
-const wordById = id => WORDS1.find(w => w.id === id) || WORDS2.find(w => w.id === id);
+const WORDS3 = [
+  ["fam_ab","أَبٌ","👨","fam",{fr:"père",nl:"vader",en:"father",es:"padre"}],
+  ["fam_umm","أُمٌّ","👩","fam",{fr:"mère",nl:"moeder",en:"mother",es:"madre"}],
+  ["fam_akh","أَخٌ","👦","fam",{fr:"frère",nl:"broer",en:"brother",es:"hermano"}],
+  ["fam_ukht","أُخْتٌ","👧","fam",{fr:"sœur",nl:"zus",en:"sister",es:"hermana"}],
+  ["fam_jadd","جَدٌّ","👴","fam",{fr:"grand-père",nl:"opa",en:"grandfather",es:"abuelo"}],
+  ["fam_jadda","جَدَّةٌ","👵","fam",{fr:"grand-mère",nl:"oma",en:"grandmother",es:"abuela"}],
+  ["fam_ibn","اِبْنٌ","👨‍👦","fam",{fr:"fils",nl:"zoon",en:"son",es:"hijo"}],
+  ["fam_bint","بِنْتٌ","👩‍👧","fam",{fr:"fille",nl:"dochter",en:"daughter",es:"hija"}],
+  ["fam_amm","عَمٌّ","👨‍🦱","fam",{fr:"oncle (paternel)",nl:"oom (vaderskant)",en:"uncle (father's side)",es:"tío (paterno)"}],
+  ["fam_khal","خَالٌ","🧔","fam",{fr:"oncle (maternel)",nl:"oom (moederskant)",en:"uncle (mother's side)",es:"tío (materno)"}],
+  ["dar_ghurfa","غُرْفَةٌ","🛏️","dar",{fr:"chambre",nl:"kamer",en:"room",es:"habitación"}],
+  ["dar_matbakh","مَطْبَخٌ","🍳","dar",{fr:"cuisine",nl:"keuken",en:"kitchen",es:"cocina"}],
+  ["dar_hammam","حَمَّامٌ","🛁","dar",{fr:"salle de bain",nl:"badkamer",en:"bathroom",es:"baño"}],
+  ["dar_kursi","كُرْسِيٌّ","🪑","dar",{fr:"chaise",nl:"stoel",en:"chair",es:"silla"}],
+  ["dar_tawila","طَاوِلَةٌ","🍽️","dar",{fr:"table",nl:"tafel",en:"table",es:"mesa"}],
+  ["dar_thallaja","ثَلَّاجَةٌ","🧊","dar",{fr:"frigo",nl:"koelkast",en:"fridge",es:"nevera"}],
+  ["dar_sajjada","سَجَّادَةٌ","🧶","dar",{fr:"tapis",nl:"tapijt",en:"carpet",es:"alfombra"}],
+  ["dar_hadiqa","حَدِيقَةٌ","🌷","dar",{fr:"jardin",nl:"tuin",en:"garden",es:"jardín"}],
+  ["dar_daraj","دَرَجٌ","🪜","dar",{fr:"escalier",nl:"trap",en:"stairs",es:"escalera"}],
+  ["dar_mirah","مِرْآةٌ","🪞","dar",{fr:"miroir",nl:"spiegel",en:"mirror",es:"espejo"}],
+  ["sch_muallim","مُعَلِّمٌ","🧑‍🏫","sch",{fr:"professeur",nl:"leraar",en:"teacher",es:"profesor"}],
+  ["sch_tilmidh","تِلْمِيذٌ","🧑‍🎓","sch",{fr:"élève",nl:"leerling",en:"pupil",es:"alumno"}],
+  ["sch_qism","قِسْمٌ","🏫","sch",{fr:"classe",nl:"klas",en:"class",es:"clase"}],
+  ["sch_daftar","دَفْتَرٌ","📓","sch",{fr:"cahier",nl:"schrift",en:"notebook",es:"cuaderno"}],
+  ["sch_mistara","مِسْطَرَةٌ","📏","sch",{fr:"latte",nl:"lat",en:"ruler",es:"regla"}],
+  ["sch_mimhat","مِمْحَاةٌ","🧽","sch",{fr:"gomme",nl:"gom",en:"eraser",es:"goma"}],
+  ["sch_haqiba","حَقِيبَةٌ","🎒","sch",{fr:"cartable",nl:"boekentas",en:"school bag",es:"mochila"}],
+  ["sch_sabbura","سَبُّورَةٌ","⬛","sch",{fr:"tableau",nl:"bord",en:"board",es:"pizarra"}],
+  ["sch_miqlama","مِقْلَمَةٌ","✏️","sch",{fr:"plumier",nl:"pennenzak",en:"pencil case",es:"estuche"}],
+  ["sch_dars","دَرْسٌ","📚","sch",{fr:"leçon",nl:"les",en:"lesson",es:"lección"}],
+  ["col_ahmar","أَحْمَرُ","🔴","col",{fr:"rouge",nl:"rood",en:"red",es:"rojo"}],
+  ["col_azraq","أَزْرَقُ","🔵","col",{fr:"bleu",nl:"blauw",en:"blue",es:"azul"}],
+  ["col_asfar","أَصْفَرُ","🟡","col",{fr:"jaune",nl:"geel",en:"yellow",es:"amarillo"}],
+  ["col_akhdar","أَخْضَرُ","🟢","col",{fr:"vert",nl:"groen",en:"green",es:"verde"}],
+  ["col_abyad","أَبْيَضُ","⚪","col",{fr:"blanc",nl:"wit",en:"white",es:"blanco"}],
+  ["col_aswad","أَسْوَدُ","⚫","col",{fr:"noir",nl:"zwart",en:"black",es:"negro"}],
+  ["col_burtuqali","بُرْتُقَالِيٌّ","🟠","col",{fr:"orange",nl:"oranje",en:"orange",es:"naranja"}],
+  ["col_banafsaji","بَنَفْسَجِيٌّ","🟣","col",{fr:"violet",nl:"paars",en:"purple",es:"morado"}],
+  ["col_wardi","وَرْدِيٌّ","🌸","col",{fr:"rose",nl:"roze",en:"pink",es:"rosa"}],
+  ["col_bunni","بُنِّيٌّ","🟤","col",{fr:"brun",nl:"bruin",en:"brown",es:"marrón"}],
+  ["num_1","وَاحِدٌ","1️⃣","num",{fr:"un",nl:"een",en:"one",es:"uno"}],
+  ["num_2","اِثْنَانِ","2️⃣","num",{fr:"deux",nl:"twee",en:"two",es:"dos"}],
+  ["num_3","ثَلَاثَةٌ","3️⃣","num",{fr:"trois",nl:"drie",en:"three",es:"tres"}],
+  ["num_4","أَرْبَعَةٌ","4️⃣","num",{fr:"quatre",nl:"vier",en:"four",es:"cuatro"}],
+  ["num_5","خَمْسَةٌ","5️⃣","num",{fr:"cinq",nl:"vijf",en:"five",es:"cinco"}],
+  ["num_6","سِتَّةٌ","6️⃣","num",{fr:"six",nl:"zes",en:"six",es:"seis"}],
+  ["num_7","سَبْعَةٌ","7️⃣","num",{fr:"sept",nl:"zeven",en:"seven",es:"siete"}],
+  ["num_8","ثَمَانِيَةٌ","8️⃣","num",{fr:"huit",nl:"acht",en:"eight",es:"ocho"}],
+  ["num_9","تِسْعَةٌ","9️⃣","num",{fr:"neuf",nl:"negen",en:"nine",es:"nueve"}],
+  ["num_10","عَشَرَةٌ","🔟","num",{fr:"dix",nl:"tien",en:"ten",es:"diez"}],
+  ["body_ras","رَأْسٌ","👤","body",{fr:"tête",nl:"hoofd",en:"head",es:"cabeza"}],
+  ["body_wajh","وَجْهٌ","😊","body",{fr:"visage",nl:"gezicht",en:"face",es:"cara"}],
+  ["body_anf","أَنْفٌ","👃","body",{fr:"nez",nl:"neus",en:"nose",es:"nariz"}],
+  ["body_fam","فَمٌ","👄","body",{fr:"bouche",nl:"mond",en:"mouth",es:"boca"}],
+  ["body_sinn","سِنٌّ","🦷","body",{fr:"dent",nl:"tand",en:"tooth",es:"diente"}],
+  ["body_lisan","لِسَانٌ","👅","body",{fr:"langue",nl:"tong",en:"tongue",es:"lengua"}],
+  ["body_raqaba","رَقَبَةٌ","🦒","body",{fr:"cou",nl:"nek",en:"neck",es:"cuello"}],
+  ["body_batn","بَطْنٌ","🧍","body",{fr:"ventre",nl:"buik",en:"belly",es:"barriga"}],
+  ["body_rijl","رِجْلٌ","🦵","body",{fr:"jambe",nl:"been",en:"leg",es:"pierna"}],
+  ["body_isba","إِصْبَعٌ","☝️","body",{fr:"doigt",nl:"vinger",en:"finger",es:"dedo"}],
+  ["food_tuffaha","تُفَّاحَةٌ","🍎","food",{fr:"pomme",nl:"appel",en:"apple",es:"manzana"}],
+  ["food_mawza","مَوْزَةٌ","🍌","food",{fr:"banane",nl:"banaan",en:"banana",es:"plátano"}],
+  ["food_burtuqala","بُرْتُقَالَةٌ","🍊","food",{fr:"orange",nl:"sinaasappel",en:"orange",es:"naranja"}],
+  ["food_inab","عِنَبٌ","🍇","food",{fr:"raisin",nl:"druiven",en:"grapes",es:"uvas"}],
+  ["food_aruzz","أَرُزٌّ","🍚","food",{fr:"riz",nl:"rijst",en:"rice",es:"arroz"}],
+  ["food_lahm","لَحْمٌ","🥩","food",{fr:"viande",nl:"vlees",en:"meat",es:"carne"}],
+  ["food_dajaj","دَجَاجٌ","🍗","food",{fr:"poulet",nl:"kip",en:"chicken",es:"pollo"}],
+  ["food_bayd","بَيْضٌ","🥚","food",{fr:"œufs",nl:"eieren",en:"eggs",es:"huevos"}],
+  ["food_jubn","جُبْنٌ","🧀","food",{fr:"fromage",nl:"kaas",en:"cheese",es:"queso"}],
+  ["food_asir","عَصِيرٌ","🧃","food",{fr:"jus",nl:"sap",en:"juice",es:"zumo"}]
+].map(([id, ar, e, grp, tr]) => ({ id, ar, e, grp, tr, mod: 3 }));
+const WORD_GROUPS3 = [
+    { g:"fam",  e:"👨‍👩‍👧", ar:"العائلة", tr:{ fr:"La famille", nl:"Het gezin", en:"Family", es:"La familia" } },
+    { g:"dar",  e:"🏠", ar:"البيت",   tr:{ fr:"La maison", nl:"Het huis", en:"The house", es:"La casa" } },
+    { g:"sch",  e:"🏫", ar:"المدرسة", tr:{ fr:"L'école", nl:"De school", en:"School", es:"La escuela" } },
+    { g:"col",  e:"🎨", ar:"الألوان", tr:{ fr:"Les couleurs", nl:"De kleuren", en:"Colours", es:"Los colores" } },
+    { g:"num",  e:"🔢", ar:"الأعداد", tr:{ fr:"Les nombres", nl:"De getallen", en:"Numbers", es:"Los números" } },
+    { g:"body", e:"🧍", ar:"الجسم",   tr:{ fr:"Le corps", nl:"Het lichaam", en:"The body", es:"El cuerpo" } },
+    { g:"food", e:"🍎", ar:"الطعام",  tr:{ fr:"Les aliments", nl:"Het eten", en:"Food", es:"La comida" } },
+];
+const wList = (m = W.mod) => m === 3 ? WORDS3 : m === 2 ? WORDS2 : WORDS1;
+const wordById = id => WORDS1.find(w => w.id === id) || WORDS2.find(w => w.id === id) || WORDS3.find(w => w.id === id);
 // Le mot avec la règle mise en couleur : ل muet en gris (solaire), ل prononcé en vert (lunaire), ة ء ى en orange
 function wordRuleHtml(w) {
     // \u200D (liant invisible) : garde les lettres attachées malgré le changement de couleur
@@ -9645,7 +9729,7 @@ function wordPlay(id) {
 }
 window.wordPlay = wordPlay;
 async function wordsLoad() {
-    try { const d = await getStudentData(currentUser); W.prog = Object.assign({ learned: [], best: 0, best2: 0 }, d.words || {}); }
+    try { const d = await getStudentData(currentUser); W.prog = Object.assign({ learned: [], best: 0, best2: 0, themes: {} }, d.words || {}); W.prog.themes = W.prog.themes || {}; }
     catch (e) { W.prog = { learned: [], best: 0 }; }
 }
 async function wordsSave() {
@@ -9661,6 +9745,19 @@ async function wordsHome() {
     await wordsLoad();
     const L = wList(), n = W.prog.learned.filter(id => L.some(w => w.id === id)).length;
     const tabs = "";
+    if (W.mod === 3) {
+        const th = W.prog.themes || {}, okN = WORD_GROUPS3.filter(g => (th[g.g] || 0) >= 8).length;
+        el.innerHTML = `
+        <div class="games-head"><h2>🎨 ${biH("مفردات حسب المواضيع", "w3Title")}</h2><p>${biH("٧ مواضيع، ١٠ كلمات في كلّ موضوع", "w3Sub")}</p></div>
+        <div class="w-prog"><div class="w-prog-bar"><span style="width:${Math.round(n / L.length * 100)}%"></span></div><b dir="ltr">${n} / ${L.length}</b></div>
+        <div class="games-list">
+            <div class="game-card w-c1"><div class="gc-art">📖<span>أُمٌّ</span></div><h3>${biH("تعلّم الكلمات", "wLearn")}</h3><p>${biH("كلمة، صورة وصوت", "w3LearnS")}</p><button class="gc-play" onclick="wordsGrid()">▶</button></div>
+            <div class="game-card w-c2"><div class="gc-art">🍎<span>؟</span></div><h3>${biH("الصورة والكلمة", "wPic")}</h3><p>${biH("انظر إلى الصورة واختر الكلمة", "wPicS")}</p><button class="gc-play" onclick="wordsThemePick('pic')">▶</button></div>
+            <div class="game-card w-c3"><div class="gc-art">👂<span>؟</span></div><h3>${biH("أيّ كلمة تسمع؟", "wHear")}</h3><p>${biH("استمع واختر الكلمة الصحيحة", "wHearS")}</p><button class="gc-play" onclick="wordsThemePick('hear')">▶</button></div>
+            <div class="game-card w-c4"><div class="gc-art">🏅<span dir="ltr">${okN}/7</span></div><h3>${biH("اختبار كلّ موضوع", "w3Test")}</h3><p>${biH("٨ من ١٠ لكلّ موضوع", "w3TestS")}</p><button class="gc-play" onclick="wordsThemePick('test')">▶</button></div>
+        </div>`;
+        return;
+    }
     if (W.mod === 2) {
         el.innerHTML = tabs + `
         <div class="games-head"><h2>☀️🌙 ${biH("قواعد القراءة", "w2Title")}</h2><p>${biH("ال الشمسية والقمرية، ة، ء، ى", "w2Sub")}</p></div>
@@ -9690,9 +9787,9 @@ window.wordsMod = (m) => { W.mod = m; wordsHome(); };
 window.wordsGrid = () => {
     wordsStop();
     const el = document.getElementById("words-root");
-    el.innerHTML = wTop(`📖 ${biH("تعلّم الكلمات", "wLearn")}`) + (W.mod === 2 ? WORD_GROUPS2 : WORD_GROUPS).map(gr => `
-        <h3 class="w-grp"><span class="l-ar" dir="rtl">${gr.ar}</span>${currentUILang ? `<span class="l-tr" dir="ltr">${gr.tr[currentUILang]}</span>` : ""}</h3>
-        <div class="w-grid ${W.mod === 2 ? "w-grid2" : ""}">${wList().filter(w => w.grp === gr.g).map(w => `
+    el.innerHTML = wTop(`📖 ${biH("تعلّم الكلمات", "wLearn")}`) + (W.mod === 3 ? WORD_GROUPS3 : W.mod === 2 ? WORD_GROUPS2 : WORD_GROUPS).map(gr => `
+        <h3 class="w-grp"><span class="l-ar" dir="rtl">${gr.e ? gr.e + " " : ""}${gr.ar}</span>${currentUILang ? `<span class="l-tr" dir="ltr">${gr.tr[currentUILang]}</span>` : ""}</h3>
+        <div class="w-grid ${W.mod >= 2 ? "w-grid2" : ""}">${wList().filter(w => w.grp === gr.g).map(w => `
             <button class="w-tile ${W.prog.learned.includes(w.id) ? "on" : ""}" onclick="wordOpen('${w.id}')"><i>${w.e}</i><b>${W.mod === 2 ? wordRuleHtml(w) : w.ar}</b></button>`).join("")}</div>`).join("");
 };
 window.wordOpen = (id) => {
@@ -9807,6 +9904,35 @@ window.wordsSortAnswer = (g) => {
     } else { c.miss = true; b.classList.add("bad"); b.disabled = true; gameSound("no"); }
 };
 
+// --- 🎨 Module 3 : choisir un thème, puis « Image → mot », « Quel mot entends-tu ? » ou le test du thème ---
+window.wordsThemePick = (kind) => {
+    const th = W.prog.themes || {};
+    gameOpenSheet(`<h2>🎨 ${biH("اختر موضوعًا", "w3Pick")}</h2>
+        <div class="w3-pick">${WORD_GROUPS3.map(g => `<button class="w3-theme" onclick="wordsThemeGo('${kind}','${g.g}')">
+            <i>${g.e}</i><b>${bi2(g.ar, null)}${currentUILang ? `<small>${g.tr[currentUILang]}</small>` : ""}</b>
+            ${kind === "test" ? `<span class="w3-best ${(th[g.g] || 0) >= 8 ? "ok" : ""}" dir="ltr">${(th[g.g] || 0) >= 8 ? "🏅" : ""} ${th[g.g] || 0}/10</span>` : ""}</button>`).join("")}</div>`);
+};
+window.wordsThemeGo = (kind, g) => {
+    document.querySelectorAll(".gb-modal-bg").forEach(m => m.remove());
+    const pool = shuffle(WORDS3.filter(w => w.grp === g));
+    if (kind === "hear") { W.q = { mod: 3, theme: g, test: false, round: 0, total: 10, score: 0, list: pool }; return wordsHearRound(); }
+    W.q = { mode: "pic", mod: 3, theme: g, test: kind === "test", round: 0, total: 10, score: 0, list: pool };
+    wordsPicRound();
+};
+function wordsPicRound() {
+    wordsStop();
+    const q = W.q, gr = WORD_GROUPS3.find(x => x.g === q.theme);
+    if (q.round >= q.total) return wordsEnd(`${gr.e} ${q.test ? "🏅 " : ""}${bi(gr.ar, null)}`, q.score, q.total);
+    const w = q.list[q.round], opts = shuffle([w, ...shuffle(WORDS3.filter(x => x.grp === q.theme && x.id !== w.id)).slice(0, 3)]);
+    q.cur = { w, done: false };
+    document.getElementById("words-root").innerHTML = wTop(`${gr.e} <span dir="ltr">${q.round + 1} / ${q.total}</span>`) + `
+        <div class="w-card">
+            <div class="w-emoji w3-big">${w.e}</div>
+            ${wordMeaning(w) ? `<div class="w-mean">${wordMeaning(w)}</div>` : ""}
+            <div class="w-opts">${opts.map(o => `<button class="w-opt" id="wo-${o.id}" onclick="wordsAnswer('${o.id}')">${o.ar}</button>`).join("")}</div>
+        </div>`;
+}
+
 // --- 👂 Quel mot entends-tu ? (et le petit test : 10 questions, 8 bonnes = réussi) ---
 window.wordsHearStart = (test) => {
     const pool = wList();
@@ -9817,14 +9943,14 @@ function wordsHearRound() {
     wordsStop();
     const q = W.q; if (q.round >= q.total) return wordsEnd(q.test ? `🏅 ${biH("الاختبار الصغير", "wTest")}` : `👂 ${biH("أيّ كلمة تسمع؟", "wHear")}`, q.score, q.total);
     const w = q.list[q.round];
-    const others = shuffle(wList(q.mod).filter(x => x.id !== w.id && (x.grp === w.grp || Math.random() < .3))).slice(0, 3);
+    const others = shuffle(wList(q.mod).filter(x => x.id !== w.id && (q.theme ? x.grp === q.theme : (x.grp === w.grp || Math.random() < .3)))).slice(0, 3);
     const opts = shuffle([w, ...others]);
     q.cur = { w, done: false };
     const el = document.getElementById("words-root");
     el.innerHTML = wTop(`${q.test ? "🏅" : "👂"} <span dir="ltr">${q.round + 1} / ${q.total}</span>`) + `
         <div class="w-card">
             <button class="bal-listen w-bigear" onclick="wordPlay('${w.id}')">🔊 ${biH("استمع", "wListen")}</button>
-            <div class="w-opts ${q.mod === 2 ? "w-opts2" : ""}">${opts.map(o => `<button class="w-opt" id="wo-${o.id}" onclick="wordsAnswer('${o.id}')">${o.ar}</button>`).join("")}</div>
+            <div class="w-opts ${q.mod >= 2 ? "w-opts2" : ""}">${opts.map(o => `<button class="w-opt" id="wo-${o.id}" onclick="wordsAnswer('${o.id}')">${o.ar}</button>`).join("")}</div>
         </div>`;
     W.timers.push(setTimeout(() => wordPlay(w.id), 400));
 }
@@ -9836,16 +9962,24 @@ window.wordsAnswer = (id) => {
         if (!c.miss) q.score++;
         if (!q.test) gameEvent("wordRight");
         gameSound("ok");
-        W.timers.push(setTimeout(() => { q.round++; wordsHearRound(); }, 1100));
+        const next = q.mode === "pic" ? wordsPicRound : wordsHearRound;
+        if (q.mode === "pic") W.timers.push(setTimeout(() => wordPlay(c.w.id), 250));
+        W.timers.push(setTimeout(() => { q.round++; next(); }, q.mode === "pic" ? 1600 : 1100));
     } else if (q.test) {
         c.done = true; b.classList.add("bad"); document.getElementById("wo-" + c.w.id).classList.add("ok"); gameSound("no");
-        W.timers.push(setTimeout(() => { q.round++; wordsHearRound(); }, 1500));
+        const next = q.mode === "pic" ? wordsPicRound : wordsHearRound;
+        W.timers.push(setTimeout(() => { q.round++; next(); }, 1500));
     } else { c.miss = true; b.classList.add("bad"); b.disabled = true; gameSound("no"); }
 };
 async function wordsEnd(title, score, total) {
     wordsStop();
     const q = W.q, pass = q.test && score >= 8;
-    if (q.test && q.mode === "sort") {
+    if (q.test && q.mode === "pic") {
+        W.prog.themes = W.prog.themes || {};
+        if (score > (W.prog.themes[q.theme] || 0)) { W.prog.themes[q.theme] = score; await wordsSave(); }
+        const all = WORD_GROUPS3.every(g => (W.prog.themes[g.g] || 0) >= 8);
+        gameEvent("themeTest", { pass, all });
+    } else if (q.test && q.mode === "sort") {
         if (score > (W.prog.best2 || 0)) { W.prog.best2 = score; await wordsSave(); }
         gameEvent("alTest", { pass });
     } else if (q.test) {
@@ -9857,9 +9991,9 @@ async function wordsEnd(title, score, total) {
         <div class="ge-emoji">${pass ? "🏅" : score >= total * .7 ? "🌟" : "💪"}</div>
         <h2>${title}</h2>
         <p class="ge-score" dir="ltr">${score} / ${total}</p>
-        ${q.test ? `<p class="ge-cap">${pass ? (q.mode === "sort" ? biH("نجحت! تعرف الشمسية والقمرية", "w2Pass") : biH("نجحت! أنت قارئ كلمات", "wPass")) : biH("تحتاج ٨ من ١٠ — حاول مرّة أخرى", "wRetry")}</p>` : ""}
+        ${q.test ? `<p class="ge-cap">${pass ? (q.mode === "pic" ? biH("نجحت في هذا الموضوع!", "w3Pass") : q.mode === "sort" ? biH("نجحت! تعرف الشمسية والقمرية", "w2Pass") : biH("نجحت! أنت قارئ كلمات", "wPass")) : biH("تحتاج ٨ من ١٠ — حاول مرّة أخرى", "wRetry")}</p>` : ""}
         <div class="ge-btns">
-            <button class="gc-play" onclick="${q.mode === "sort" ? `wordsSortStart(${!!q.test})` : q.test ? "wordsHearStart(true)" : q.mode === "build" ? "wordsBuildStart()" : "wordsHearStart(false)"}">🔁 ${biH("مرّة أخرى", "gAgain")}</button>
+            <button class="gc-play" onclick="${q.theme ? `wordsThemeGo('${q.mode === "pic" ? (q.test ? "test" : "pic") : "hear"}','${q.theme}')` : q.mode === "sort" ? `wordsSortStart(${!!q.test})` : q.test ? "wordsHearStart(true)" : q.mode === "build" ? "wordsBuildStart()" : "wordsHearStart(false)"}">🔁 ${biH("مرّة أخرى", "gAgain")}</button>
             <button class="gc-play gc-hard" onclick="wordsHome()">🏠</button>
         </div></div>`;
     if (pass || score === total) gameConfetti?.();
@@ -9896,6 +10030,16 @@ Object.assign(DYNAMIC_I18N, {
     rTa:     { fr:"Le ة à la fin du mot", nl:"De ة aan het einde van het woord", en:"The ة at the end of the word", es:"La ة al final de la palabra" },
     rHamza:  { fr:"Le ء sur la ligne", nl:"De ء op de lijn", en:"The ء on the line", es:"La ء sobre la línea" },
     rAlif:   { fr:"Le ى se lit comme un alif", nl:"De ى lees je als een alif", en:"The ى is read like an alif", es:"La ى se lee como un alif" },
+    w3Title: { fr:"Vocabulaire par thèmes", nl:"Woordenschat per thema", en:"Vocabulary by theme", es:"Vocabulario por temas" },
+    w3Sub:   { fr:"7 thèmes, 10 mots par thème", nl:"7 thema's, 10 woorden per thema", en:"7 themes, 10 words each", es:"7 temas, 10 palabras cada uno" },
+    w3LearnS:{ fr:"Un mot, une image, un son", nl:"Een woord, een beeld, een klank", en:"A word, a picture, a sound", es:"Una palabra, una imagen, un sonido" },
+    wPic:    { fr:"L'image et le mot", nl:"Het beeld en het woord", en:"Picture and word", es:"La imagen y la palabra" },
+    wPicS:   { fr:"Regarde l'image et choisis le mot", nl:"Kijk naar het beeld en kies het woord", en:"Look at the picture and pick the word", es:"Mira la imagen y elige la palabra" },
+    w3Test:  { fr:"Le test de chaque thème", nl:"De test van elk thema", en:"Each theme's test", es:"La prueba de cada tema" },
+    w3TestS: { fr:"8 sur 10 par thème", nl:"8 op 10 per thema", en:"8 out of 10 per theme", es:"8 de 10 por tema" },
+    w3Pick:  { fr:"Choisis un thème", nl:"Kies een thema", en:"Pick a theme", es:"Elige un tema" },
+    w3Pass:  { fr:"Réussi ! Tu connais ce thème", nl:"Gelukt! Je kent dit thema", en:"Passed! You know this theme", es:"¡Aprobado! Conoces este tema" },
+    lvlThemes:{ fr:"mots des thèmes", nl:"woorden van de thema's", en:"theme words", es:"palabras de los temas" },
     gAgain:  { fr:"Encore", nl:"Nog eens", en:"Again", es:"Otra vez" },
     wRetry:  { fr:"Il faut 8 sur 10, essaie encore", nl:"Je hebt 8 op 10 nodig, probeer opnieuw", en:"You need 8 out of 10, try again", es:"Necesitas 8 de 10, inténtalo otra vez" },
 });
@@ -9907,7 +10051,7 @@ Object.assign(DYNAMIC_I18N, {
 //  Niveau 2 « Les mots »    : lire des mots (module 1), règles de lecture (module 2)
 //  Partagés : exercices du professeur et Coran. Chaque niveau a sa propre barre de progression.
 // ============================================================
-const LEVEL_TABS = { 1: ["learn", "harakat", "quiz", "games", "trace", "vocab"], 2: ["words", "rules"] };
+const LEVEL_TABS = { 1: ["learn", "harakat", "quiz", "games", "trace", "vocab"], 2: ["words", "rules", "themes"] };
 const SHARED_TABS = ["exercises", "quran"];
 let _menuLevel = 1;
 const levelKey = () => `hourouf_level_${currentUser || "x"}`;
@@ -9952,22 +10096,24 @@ window.setMenuLevel = (n) => {
 async function updateLevel2Progress() {
     const box = document.getElementById("lvl2-progress"); if (!box || _menuLevel !== 2 || !currentUser) return;
     let p = W.prog;
-    try { const d = await getStudentData(currentUser); p = Object.assign({ learned: [], best: 0, best2: 0 }, d.words || {}); } catch (e) {}
+    try { const d = await getStudentData(currentUser); p = Object.assign({ learned: [], best: 0, best2: 0, themes: {} }, d.words || {}); } catch (e) {}
+    const n3 = p.learned.filter(id => WORDS3.some(w => w.id === id)).length, th3 = Object.values(p.themes || {}).filter(v => v >= 8).length;
     const n1 = p.learned.filter(id => WORDS1.some(w => w.id === id)).length, n2 = p.learned.filter(id => WORDS2.some(w => w.id === id)).length;
     const card = (emoji, n, tot, ar, key, best) => `<div class="lvl2-card">
         <div class="lvl2-top"><span class="lvl2-emoji">${emoji}</span><b dir="ltr">${n} / ${tot}</b></div>
         <div class="lvl2-bar"><span style="width:${Math.round(n / tot * 100)}%"></span></div>
         <div class="lvl2-lab">${bi2(ar, key)}</div>
-        <div class="lvl2-best" dir="ltr">🏅 ${best} / 10</div></div>`;
+        <div class="lvl2-best" dir="ltr">🏅 ${best}</div></div>`;
     box.innerHTML = `<div class="lvl2-cards">
-        ${card("🧩", n1, WORDS1.length, "كلمة قرأتها", "lvlWords", p.best || 0)}
-        ${card("☀️🌙", n2, WORDS2.length, "كلمة بقواعدها", "lvlRules", p.best2 || 0)}</div>`;
+        ${card("🧩", n1, WORDS1.length, "كلمة قرأتها", "lvlWords", `${p.best || 0} / 10`)}
+        ${card("☀️🌙", n2, WORDS2.length, "كلمة بقواعدها", "lvlRules", `${p.best2 || 0} / 10`)}
+        ${card("🎨", n3, WORDS3.length, "كلمة من المواضيع", "lvlThemes", `${th3} / 7`)}</div>`;
 }
 window.wordsTab = (m, btn) => { W.mod = m; window.switchTab("words", btn); };
 // Ouvrir un onglet de l'autre niveau (visite guidée, raccourci) bascule le niveau automatiquement
 const _switchTabLvl = window.switchTab;
 window.switchTab = (name, btn) => {
-    const lv = tabLevelOf(btn?.id === "tab-btn-rules" ? "rules" : name);
+    const lv = tabLevelOf(/tab-btn-(rules|themes)/.test(btn?.id || "") ? btn.id.replace("tab-btn-", "") : name);
     if (lv && lv !== _menuLevel && currentRole === "student") { _menuLevel = lv; try { localStorage.setItem(levelKey(), String(lv)); } catch (e) {} applyMenuLevel(); }
     _switchTabLvl(name, btn);
 };

@@ -3015,3 +3015,16 @@ body.tour-on .kid-buddy { display: none; }
 .lvl-pill { margin-inline-start: 6px; border: none; border-radius: 12px; padding: 2px 9px; font-size: 12px; font-weight: 800; cursor: pointer; font-family: 'Tajawal', sans-serif; vertical-align: middle; }
 .lvl-pill-1 { background: #FFE3E0; color: #C62828; }
 .lvl-pill-2 { background: #FFE9CC; color: #B35C00; }
+
+/* 🎨 Module 3 — vocabulaire par thèmes */
+#screen-menu #tab-btn-themes { --tc: #9B5DE5; }
+.w3-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0 14px; }
+.w3-theme { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 18px; border: 3px solid #eee; background: #fff; cursor: pointer; text-align: start; font-family: 'Tajawal', sans-serif; position: relative; }
+.w3-theme:hover { border-color: #C9B6FF; transform: scale(1.02); }
+.w3-theme i { font-style: normal; font-size: 34px; }
+.w3-theme b { display: flex; flex-direction: column; font-size: 18px; color: #2A2361; }
+.w3-theme small { font-size: 13px; color: #6b6590; font-weight: 700; }
+.w3-best { position: absolute; top: 6px; inset-inline-end: 8px; font-size: 12px; font-weight: 800; color: #6b6590; }
+.w3-best.ok { color: #2BB673; }
+.w3-big { font-size: 110px; }
+@media (max-width: 480px) { .w3-pick { grid-template-columns: 1fr; } .w3-big { font-size: 90px; } }
