@@ -4893,7 +4893,20 @@ Object.assign(DYNAMIC_I18N, {
 let _tour = null; // { steps, i, paused, token }
 window._tourRunning = false;
 // Sous-titre : la langue choisie ; sans langue (arabe seul), l'explication arabe complète si elle existe
-const tourTxt = s => currentUILang ? (s.tr[currentUILang] || null) : (s.arLong || null);
+// La présentation parle ARABE par défaut ; la langue de l'école reste au choix (bouton 🗣️), mémorisé sur l'appareil
+const tourLangPref = () => { try { const v = localStorage.getItem("hourouf_tour_lang"); return v && v !== "ar" && v === currentUILang ? v : "ar"; } catch (e) { return "ar"; } };
+const tourSpokenLang = () => (_tour?.lang && _tour.lang !== "ar" && _tour.lang === currentUILang) ? _tour.lang : "ar";
+const tourTxt = s => tourSpokenLang() === "ar" ? (s.arLong || null) : (s.tr[tourSpokenLang()] || null);
+function tourFillText(step) {
+  const o = tourEls(), lang = tourSpokenLang();
+  o.querySelector(".tour-ar").textContent = step.ar;
+  const trEl = o.querySelector(".tour-tr"); trEl.textContent = tourTxt(step) || ""; trEl.dir = "auto";
+  // Voix arabe + langue de l'école : la traduction s'affiche en petit, pour le parent qui ne lit pas l'arabe
+  const t2 = o.querySelector(".tour-tr2");
+  if (t2) { t2.textContent = (lang === "ar" && currentUILang && step.tr[currentUILang]) ? step.tr[currentUILang] : ""; t2.dir = "ltr"; }
+  const lb = o.querySelector(".tour-lang");
+  if (lb) { lb.classList.toggle("hidden", !currentUILang); lb.innerHTML = `🗣️ ${lang === "ar" ? "عربي" : lang.toUpperCase()}`; lb.title = lang === "ar" ? (currentUILang || "").toUpperCase() : "العربية"; }
+}
 
 function tourComposeDemo() {
   hkSeriesStop();
@@ -4903,11 +4916,11 @@ function tourComposeDemo() {
 function tourSpeak(step) {
   return new Promise(resolve => {
     const syn = window.speechSynthesis;
-    const text = tourTxt(step) || step.ar;
+    const text = tourSpokenLang() === "ar" ? (step.arLong || step.ar) : (tourTxt(step) || step.ar);
     const words = text.split(/\s+/).length;
     const minMs = 1800 + words * 380; // temps de lecture des sous-titres, même sans voix
     if (!syn || !_tour.voice) return setTimeout(resolve, minMs);
-    const lang = currentUILang || "ar";
+    const lang = tourSpokenLang();
     const voices = syn.getVoices().filter(v => v.lang && v.lang.toLowerCase().startsWith(lang));
     const v = lang === "ar" ? bestArabicVoice() : (voices.find(x => /natural|online|google/i.test(x.name)) || voices[0]);
     // Pas de voix pour cette langue dans ce navigateur (cas fréquent de l'arabe dans Chrome) : on le dit, une fois
@@ -4937,13 +4950,14 @@ function tourEls() {
   o.innerHTML = `<div class="tour-spot"></div><div class="tour-finger">👆</div>
     <div class="tour-card">
       <div class="tour-progress"><span></span></div>
-      <div class="tour-ar"></div><div class="tour-tr"></div>
+      <div class="tour-ar"></div><div class="tour-tr"></div><div class="tour-tr2"></div>
       <div class="tour-novoice hidden"></div>
       <div class="tour-ctrl">
         <button onclick="tourPrev()">⏮</button>
         <button class="tour-pp" onclick="tourTogglePause()">⏸</button>
         <button onclick="tourNext()">⏭</button>
         <button class="tour-voice" onclick="tourToggleVoice()">🔊</button>
+        <button class="tour-lang hidden" onclick="tourToggleLang()">🗣️ عربي</button>
         <button class="tour-close" onclick="tourStop()">✕ ${bi("تخطّي", "tourSkip")}</button>
       </div>
     </div>`;
@@ -4973,9 +4987,7 @@ async function tourRunStep(token) {
   if (el) { el.scrollIntoView({ block: "center", behavior: "smooth" }); await new Promise(r => setTimeout(r, 450)); }
   if (token !== t.token) return;
   tourPlace(el);
-  o.querySelector(".tour-ar").textContent = step.ar;
-  const tr = tourTxt(step);
-  const trEl = o.querySelector(".tour-tr"); trEl.textContent = tr || ""; trEl.dir = "auto"; // le français s'écrit de gauche à droite
+  tourFillText(step);
   o.querySelector(".tour-progress span").style.width = ((t.i + 1) / t.steps.length * 100) + "%";
   const card = o.querySelector(".tour-card"); card.classList.remove("in"); void card.offsetWidth; card.classList.add("in");
   if (step.tap && el) {
@@ -4993,7 +5005,7 @@ window.startTour = (key) => {
   const def = TOURS[key]; if (!def) return;
   document.querySelectorAll(".tour-menu-bg").forEach(m => m.remove());
   tourStop(true);
-  _tour = { key, steps: def.steps, i: 0, paused: false, token: 0, voice: true };
+  _tour = { key, steps: def.steps, i: 0, paused: false, token: 0, voice: true, lang: tourLangPref() };
   window._tourRunning = true;
   document.body.classList.add("tour-on");
   tourEls();
@@ -5023,6 +5035,18 @@ window.tourToggleVoice = () => {
   _tour.voice = !_tour.voice;
   if (!_tour.voice) window.speechSynthesis?.cancel();
   const b = document.querySelector("#tour-overlay .tour-voice"); if (b) b.textContent = _tour.voice ? "🔊" : "🔇";
+};
+// 🗣️ Arabe ⇄ langue de l'école : on relit tout de suite l'écran en cours dans l'autre langue
+window.tourToggleLang = async () => {
+  if (!_tour || !currentUILang) return;
+  _tour.lang = tourSpokenLang() === "ar" ? currentUILang : "ar";
+  try { localStorage.setItem("hourouf_tour_lang", _tour.lang); } catch (e) {}
+  window.speechSynthesis?.cancel();
+  const token = ++_tour.token, step = _tour.steps[_tour.i];
+  tourFillText(step);
+  if (_tour.paused) return;
+  await tourSpeak(step);
+  if (_tour && token === _tour.token && !_tour.paused) tourNext();
 };
 function tourSyncPause() { const b = document.querySelector("#tour-overlay .tour-pp"); if (b) b.textContent = _tour?.paused ? "▶️" : "⏸"; }
 function tourCleanup() {

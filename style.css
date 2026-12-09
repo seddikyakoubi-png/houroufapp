@@ -3028,3 +3028,8 @@ body.tour-on .kid-buddy { display: none; }
 .w3-best.ok { color: #2BB673; }
 .w3-big { font-size: 110px; }
 @media (max-width: 480px) { .w3-pick { grid-template-columns: 1fr; } .w3-big { font-size: 90px; } }
+
+/* 🗣️ Présentation : voix arabe par défaut, autre langue au choix */
+.tour-tr2 { font-size: 14px; color: #6b6590; margin-top: 4px; line-height: 1.45; }
+.tour-tr2:empty { display: none; }
+.tour-lang { font-family: 'Tajawal', sans-serif; font-weight: 800; }
