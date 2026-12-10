@@ -293,6 +293,7 @@ const FEATURE_I18N = {
     "tab-btn-trace":      { emoji:"✏️", ar:"أتتبع",  fr:"Tracé",            nl:"Natrekken",        en:"Tracing",     es:"Trazado" },
     "tab-btn-exercises":  { emoji:"📋", ar:"تمارين", fr:"Exercices",        nl:"Oefeningen",       en:"Exercises",   es:"Ejercicios" },
     "tab-btn-words":      { emoji:"🧩", ar:"اقرأ الكلمات", fr:"Lire des mots", nl:"Woorden lezen", en:"Reading words", es:"Leer palabras" },
+    "btn-board":          { emoji:"🖥️", ar:"السبّورة", fr:"Tableau", nl:"Digibord", en:"Board", es:"Pizarra" },
     "tab-btn-themes":     { emoji:"🎨", ar:"مفردات حسب المواضيع", fr:"Vocabulaire par thèmes", nl:"Woordenschat per thema", en:"Vocabulary by theme", es:"Vocabulario por temas" },
     "tab-btn-rules":      { emoji:"☀️", ar:"قواعد القراءة", fr:"Règles de lecture", nl:"Leesregels", en:"Reading rules", es:"Reglas de lectura" },
     "tab-btn-vocab":      { emoji:"🗂️", ar:"مفردات", fr:"Vocabulaire",      nl:"Woordenschat",     en:"Vocabulary",  es:"Vocabulario" },
@@ -4724,17 +4725,19 @@ const goTab = name => () => window.switchTab(name, tabBtn(name));
 
 const TOURS = {
   general: { icon: "🎬", title: T("جولة في حروفي", "Découvrir حروفي", "حروفي ontdekken", "Discover حروفي", "Descubrir حروفي"), steps: [
-    { sel: null, ...T("مرحبًا! سأريك كيف تتعلّم مع حروفي", "Bienvenue ! Je vais te montrer comment apprendre avec حروفي.", "Welkom! Ik laat je zien hoe je leert met حروفي.", "Welcome! Let me show you how to learn with حروفي.", "¡Bienvenido! Te muestro cómo aprender con حروفي.") },
-    { sel: ".game-bar", ...T("هذا رفيقك: اجمع النجوم ليكبر", "Voici ton compagnon. Gagne des étoiles pour le faire grandir.", "Dit is je maatje. Verdien sterren om het te laten groeien.", "This is your buddy. Earn stars to make it grow.", "Este es tu compañero. Gana estrellas para que crezca.") },
-    { sel: ".gb-goals", ...T("كلّ يوم: هدف اليوم وتحدٍّ جديد 🔥", "Chaque jour : un objectif à atteindre et un nouveau défi pour garder ta flamme 🔥.", "Elke dag: een doel en een nieuwe uitdaging om je vlam 🔥 te houden.", "Every day: a goal and a new challenge to keep your flame 🔥.", "Cada día: un objetivo y un nuevo reto para mantener tu llama 🔥.") },
-    { do: goTab("learn"), sel: "#lettersGrid", ...T("في «تعلّم» اضغط على حرف لتكتشفه", "Dans « Apprendre », touche une lettre pour la découvrir et l'écouter.", "Tik in « Leren » op een letter om ze te ontdekken en te beluisteren.", "In « Learn », tap a letter to discover and hear it.", "En « Aprender », toca una letra para descubrirla y escucharla.") },
-    { do: goTab("harakat"), sel: "#tab-btn-harakat", tap: true, ...T("ثمّ أضف الحركات إلى الحروف", "Ensuite, ajoute les voyelles aux lettres.", "Voeg daarna de klinkers toe aan de letters.", "Then add the vowels to the letters.", "Después, añade las vocales a las letras.") },
-    { sel: ".harakat-grid .harakat-tile:nth-child(3)", tap: true, ...T("اضغط على مربّع لتسمع المقطع", "Touche une case pour entendre la syllabe, avec la voix de ton professeur.", "Tik op een vakje om de lettergreep te horen, met de stem van je leerkracht.", "Tap a box to hear the syllable, in your teacher's voice.", "Toca una casilla para oír la sílaba, con la voz de tu profesor.") },
-    { sel: "#harakat-mic", ...T("سجّل صوتك وقارنه بصوت المعلم", "Enregistre-toi et compare ta voix avec celle de ton professeur.", "Neem jezelf op en vergelijk je stem met die van je leerkracht.", "Record yourself and compare your voice with your teacher's.", "Grábate y compara tu voz con la de tu profesor.") },
-    { sel: "#harakat-series", ...T("استمع إلى سلاسل المقاطع وكوّن كلماتك", "Écoute des séries de syllabes et compose tes propres mots.", "Beluister reeksen lettergrepen en maak je eigen woorden.", "Listen to syllable series and build your own words.", "Escucha series de sílabas y forma tus propias palabras.") },
-    { do: goTab("quiz"), sel: "#tab-btn-quiz", tap: true, ...T("اختبر نفسك واربح الأوسمة", "Teste-toi avec les quiz et gagne des badges.", "Test jezelf met de quizzen en verdien badges.", "Test yourself with quizzes and earn badges.", "Ponte a prueba y gana insignias.") },
-    { do: goTab("quran"), sel: "#tab-btn-quran", tap: true, ...T("واحفظ السور آيةً بعد آية", "Et mémorise les sourates, verset après verset.", "En leer de soera's uit je hoofd, vers na vers.", "And memorise the surahs, verse by verse.", "Y memoriza las suras, versículo a versículo.") },
-    { do: goTab("learn"), sel: ".gb-mascot", ...T("١٥ دقيقة كلّ يوم وتصبح بطلًا!", "15 minutes par jour, et tu deviendras un champion !", "15 minuten per dag, en je wordt een kampioen!", "15 minutes a day, and you'll become a champion!", "¡15 minutos al día y serás un campeón!") },
+    // audio : enregistrement du professeur dans sons/tour/ (voix arabe) ; s'il manque, la voix de l'appareil lit arLong
+    { sel: null, audio: "tour_1", arLong: "مَرْحَبًا بِكَ فِي حُرُوفِي! تَعَالَ أُرِيكَ كَيْفَ تَتَعَلَّمُ العَرَبِيَّةَ وَأَنْتَ تَلْعَبُ.", ...T("مرحبًا! سأريك كيف تتعلّم مع حروفي", "Bienvenue ! Je vais te montrer comment apprendre l'arabe en jouant avec حروفي.", "Welkom! Ik laat je zien hoe je met حروفي Arabisch leert terwijl je speelt.", "Welcome! Let me show you how to learn Arabic while playing with حروفي.", "¡Bienvenido! Te muestro cómo aprender árabe jugando con حروفي.") },
+    { sel: "#lvl-switch", audio: "tour_2", arLong: "هُنَا مُسْتَوَيَانِ: المُسْتَوَى الأَوَّلُ لِلْحُرُوفِ، وَالمُسْتَوَى الثَّانِي لِلْكَلِمَاتِ، يَفْتَحُهُ لَكَ مُعَلِّمُكَ عِنْدَمَا تُتْقِنُ الحُرُوفَ.", ...T("مستويان: الحروف ثمّ الكلمات", "Il y a deux niveaux : le niveau 1 pour les lettres, le niveau 2 pour les mots, que ton professeur t'ouvre quand tu maîtrises les lettres.", "Er zijn twee niveaus: niveau 1 voor de letters, niveau 2 voor de woorden, dat je leraar opent als je de letters kent.", "There are two levels: level 1 for letters, level 2 for words, which your teacher opens once you know the letters.", "Hay dos niveles: el nivel 1 para las letras y el nivel 2 para las palabras, que tu profesor abre cuando dominas las letras.") },
+    { sel: ".game-bar", audio: "tour_3", arLong: "هَذَا بَطَلُكَ! كُلَّمَا رَبِحْتَ نُجُومًا أَصْبَحَ أَقْوَى. اضْغَطْ عَلَى الكَأْسِ لِتَخْتَارَ بَطَلَكَ.", ...T("هذا بطلك: اجمع النجوم ليصبح أقوى", "Voici ton champion ! Plus tu gagnes d'étoiles, plus il devient fort. Touche la coupe 🏆 pour le choisir.", "Dit is je kampioen! Hoe meer sterren, hoe sterker hij wordt. Tik op de beker 🏆 om hem te kiezen.", "This is your champion! The more stars you earn, the stronger it gets. Tap the cup 🏆 to choose it.", "¡Este es tu campeón! Cuantas más estrellas ganas, más fuerte se vuelve. Toca la copa 🏆 para elegirlo.") },
+    { sel: ".gb-goals", audio: "tour_4", arLong: "كُلَّ يَوْمٍ هَدَفٌ جَدِيدٌ وَتَحَدٍّ جَدِيدٌ، فَحَافِظْ عَلَى شُعْلَتِكَ!", ...T("كلّ يوم: هدف اليوم وتحدٍّ جديد 🔥", "Chaque jour : un objectif à atteindre et un nouveau défi pour garder ta flamme 🔥.", "Elke dag: een doel en een nieuwe uitdaging om je vlam 🔥 te houden.", "Every day: a goal and a new challenge to keep your flame 🔥.", "Cada día: un objetivo y un nuevo reto para mantener tu llama 🔥.") },
+    { do: goTab("learn"), sel: "#lettersGrid", audio: "tour_5", arLong: "فِي «تَعَلَّمْ»، اضْغَطْ عَلَى حَرْفٍ لِتَكْتَشِفَهُ وَتَسْمَعَهُ.", ...T("في «تعلّم» اضغط على حرف لتكتشفه", "Dans « Apprendre », touche une lettre pour la découvrir et l'écouter.", "Tik in « Leren » op een letter om ze te ontdekken en te beluisteren.", "In « Learn », tap a letter to discover and hear it.", "En « Aprender », toca una letra para descubrirla y escucharla.") },
+    { do: goTab("harakat"), sel: "#tab-btn-harakat", tap: true, audio: "tour_6", arLong: "ثُمَّ أَضِفِ الحَرَكَاتِ إِلَى الحُرُوفِ.", ...T("ثمّ أضف الحركات إلى الحروف", "Ensuite, ajoute les voyelles aux lettres.", "Voeg daarna de klinkers toe aan de letters.", "Then add the vowels to the letters.", "Después, añade las vocales a las letras.") },
+    { sel: ".harakat-grid .harakat-tile:nth-child(3)", tap: true, audio: "tour_7", arLong: "اضْغَطْ عَلَى مُرَبَّعٍ لِتَسْمَعَ المَقْطَعَ بِصَوْتِ مُعَلِّمِكَ.", ...T("اضغط على مربّع لتسمع المقطع", "Touche une case pour entendre la syllabe, avec la voix de ton professeur.", "Tik op een vakje om de lettergreep te horen, met de stem van je leerkracht.", "Tap a box to hear the syllable, in your teacher's voice.", "Toca una casilla para oír la sílaba, con la voz de tu profesor.") },
+    { sel: "#harakat-mic", audio: "tour_8", arLong: "سَجِّلْ صَوْتَكَ، وَقَارِنْهُ بِصَوْتِ المُعَلِّمِ.", ...T("سجّل صوتك وقارنه بصوت المعلم", "Enregistre-toi et compare ta voix avec celle de ton professeur.", "Neem jezelf op en vergelijk je stem met die van je leerkracht.", "Record yourself and compare your voice with your teacher's.", "Grábate y compara tu voz con la de tu profesor.") },
+    { sel: "#harakat-series", audio: "tour_9", arLong: "اسْتَمِعْ إِلَى سَلَاسِلِ المَقَاطِعِ، وَكَوِّنْ كَلِمَاتِكَ بِنَفْسِكَ.", ...T("استمع إلى سلاسل المقاطع وكوّن كلماتك", "Écoute des séries de syllabes et compose tes propres mots.", "Beluister reeksen lettergrepen en maak je eigen woorden.", "Listen to syllable series and build your own words.", "Escucha series de sílabas y forma tus propias palabras.") },
+    { do: goTab("quiz"), sel: "#tab-btn-quiz", tap: true, audio: "tour_10", arLong: "اخْتَبِرْ نَفْسَكَ، وَارْبَحِ الأَوْسِمَةَ.", ...T("اختبر نفسك واربح الأوسمة", "Teste-toi avec les quiz et gagne des badges.", "Test jezelf met de quizzen en verdien badges.", "Test yourself with quizzes and earn badges.", "Ponte a prueba y gana insignias.") },
+    { do: goTab("quran"), sel: "#tab-btn-quran", tap: true, audio: "tour_11", arLong: "وَاحْفَظِ السُّوَرَ آيَةً بَعْدَ آيَةٍ.", ...T("واحفظ السور آيةً بعد آية", "Et mémorise les sourates, verset après verset.", "En leer de soera's uit je hoofd, vers na vers.", "And memorise the surahs, verse by verse.", "Y memoriza las suras, versículo a versículo.") },
+    { do: goTab("learn"), sel: null, audio: "tour_12", arLong: "خَمْسَ عَشْرَةَ دَقِيقَةً كُلَّ يَوْمٍ، وَتُصْبِحُ بَطَلًا! هَيَّا نَبْدَأُ!", ...T("١٥ دقيقة كلّ يوم وتصبح بطلًا!", "15 minutes par jour, et tu deviendras un champion ! Allez, on commence !", "15 minuten per dag, en je wordt een kampioen! Kom, we beginnen!", "15 minutes a day, and you'll become a champion! Let's start!", "¡15 minutos al día y serás un campeón! ¡Vamos a empezar!") },
   ]},
   harakat: { icon: "🔤", title: T("الحركات", "Les voyelles (harakat)", "De klinkers (harakat)", "Vowels (harakat)", "Las vocales (harakat)"), steps: [
     { do: goTab("harakat"), sel: "#harakat-letter-strip", ...T("اختر حرفًا من الشريط", "Choisis une lettre dans la bande du haut.", "Kies een letter in de balk bovenaan.", "Choose a letter in the top strip.", "Elige una letra en la franja de arriba.") },
@@ -4913,7 +4916,27 @@ function tourComposeDemo() {
   hkSeries.letters = "compose"; hkSeries.composed = [{ i: 1, key: "mad_alif" }, { i: 1, key: "damma" }];
   renderHarakatSeries();
 }
-function tourSpeak(step) {
+let _tourAudio = null;
+function tourPlayRecording(step) {
+  return new Promise(resolve => {
+    if (!step.audio || tourSpokenLang() !== "ar" || !_tour?.voice) return resolve(false);
+    const a = new Audio(`sons/tour/${step.audio}.mp3`); _tourAudio = a;
+    let ok = false;
+    a.onplaying = () => { ok = true; };
+    a.onended = () => setTimeout(() => resolve(true), 700);
+    a.onerror = () => resolve(false);           // pas encore enregistré : voix de l'appareil
+    a.play().catch(() => resolve(false));
+    setTimeout(() => { if (!ok) { try { a.pause(); } catch (e) {} resolve(false); } }, 2500);
+  });
+}
+function tourStopRecording() { if (_tourAudio) { try { _tourAudio.pause(); } catch (e) {} _tourAudio = null; } }
+async function tourSpeak(step) {
+  const tok = _tour?.token;
+  if (await tourPlayRecording(step)) return;
+  if (!_tour || tok !== _tour.token) return;
+  return tourSpeakTTS(step);
+}
+function tourSpeakTTS(step) {
   return new Promise(resolve => {
     const syn = window.speechSynthesis;
     const text = tourSpokenLang() === "ar" ? (step.arLong || step.ar) : (tourTxt(step) || step.ar);
@@ -5013,27 +5036,27 @@ window.startTour = (key) => {
 };
 window.tourNext = () => {
   if (!_tour) return;
-  window.speechSynthesis?.cancel();
+  window.speechSynthesis?.cancel(); tourStopRecording();
   if (_tour.i >= _tour.steps.length - 1) { tourFinish(); return; }
   _tour.i++; _tour.paused = false; tourSyncPause();
   tourRunStep(++_tour.token);
 };
 window.tourPrev = () => {
   if (!_tour) return;
-  window.speechSynthesis?.cancel();
+  window.speechSynthesis?.cancel(); tourStopRecording();
   _tour.i = Math.max(0, _tour.i - 1); _tour.paused = false; tourSyncPause();
   tourRunStep(++_tour.token);
 };
 window.tourTogglePause = () => {
   if (!_tour) return;
   _tour.paused = !_tour.paused; tourSyncPause();
-  if (_tour.paused) { _tour.token++; window.speechSynthesis?.cancel(); }
+  if (_tour.paused) { _tour.token++; window.speechSynthesis?.cancel(); tourStopRecording(); }
   else tourRunStep(++_tour.token);
 };
 window.tourToggleVoice = () => {
   if (!_tour) return;
   _tour.voice = !_tour.voice;
-  if (!_tour.voice) window.speechSynthesis?.cancel();
+  if (!_tour.voice) { window.speechSynthesis?.cancel(); tourStopRecording(); }
   const b = document.querySelector("#tour-overlay .tour-voice"); if (b) b.textContent = _tour.voice ? "🔊" : "🔇";
 };
 // 🗣️ Arabe ⇄ langue de l'école : on relit tout de suite l'écran en cours dans l'autre langue
@@ -5041,7 +5064,7 @@ window.tourToggleLang = async () => {
   if (!_tour || !currentUILang) return;
   _tour.lang = tourSpokenLang() === "ar" ? currentUILang : "ar";
   try { localStorage.setItem("hourouf_tour_lang", _tour.lang); } catch (e) {}
-  window.speechSynthesis?.cancel();
+  window.speechSynthesis?.cancel(); tourStopRecording();
   const token = ++_tour.token, step = _tour.steps[_tour.i];
   tourFillText(step);
   if (_tour.paused) return;
@@ -5050,7 +5073,7 @@ window.tourToggleLang = async () => {
 };
 function tourSyncPause() { const b = document.querySelector("#tour-overlay .tour-pp"); if (b) b.textContent = _tour?.paused ? "▶️" : "⏸"; }
 function tourCleanup() {
-  window.speechSynthesis?.cancel();
+  window.speechSynthesis?.cancel(); tourStopRecording();
   try { hkSeriesStop(); hkStopChain(); stopCurrentQuranAudio(); } catch (e) {}
   if (typeof hkSeries !== "undefined" && _tour?.key && hkSeries.letters === "compose" && hkSeries.composed.length === 2 && hkSeries.composed[0].key === "mad_alif") {
     hkSeries.composed = []; hkSeries.letters = "current";
@@ -10243,4 +10266,146 @@ Object.assign(DYNAMIC_I18N, {
     lvlAskBack:   { fr:"Remettre cet élève au niveau 1 ?", nl:"Deze leerling terugzetten naar niveau 1?", en:"Move this pupil back to level 1?", es:"¿Devolver a este alumno al nivel 1?" },
     lvlLockedT:   { fr:"Niveau 2", nl:"Niveau 2", en:"Level 2", es:"Nivel 2" },
     lvlLockedS:   { fr:"Ton professeur l'ouvrira quand tu maîtriseras les lettres. Continue d'apprendre !", nl:"Je leraar opent het als je de letters beheerst. Blijf leren!", en:"Your teacher will open it once you master the letters. Keep learning!", es:"Tu profesor lo abrirá cuando domines las letras. ¡Sigue aprendiendo!" },
+});
+
+
+// ============================================================
+//  🖥️ MODE TABLEAU (CLASSE) — pour le tableau interactif
+//  Le professeur ouvre ce mode depuis son tableau de bord. Chaque élève vient à tour de rôle :
+//  il apprend les lettres et répond à un petit quiz d'écoute. « Élève suivant » remet tout à zéro.
+//  Rien n'est enregistré dans le cloud : seul un classement de la séance reste affiché, jusqu'à la fermeture.
+// ============================================================
+const BD = { turn: 1, name: "", stars: 0, asked: 0, view: "learn", li: 0, q: null, board: [], audio: null, timers: [] };
+const bdT = (ar, key) => bi(ar, key);
+function bdStop() { BD.timers.forEach(clearTimeout); BD.timers = []; if (BD.audio) { try { BD.audio.pause(); } catch (e) {} } }
+function bdPlay(i) {
+    bdStop();
+    const a = new Audio(lettres[i].son); BD.audio = a;
+    try { window.boostPlayer?.(a); } catch (e) {}
+    a.play().catch(() => {});
+}
+const bdDefaultName = n => `التلميذ ${n}`;
+window.openBoard = () => {
+    let o = document.getElementById("board");
+    if (!o) { o = document.createElement("div"); o.id = "board"; document.body.appendChild(o); }
+    Object.assign(BD, { turn: 1, name: "", stars: 0, asked: 0, view: "learn", li: 0, q: null, board: [] });
+    document.body.classList.add("board-on");
+    try { document.documentElement.requestFullscreen?.(); } catch (e) {}
+    bdRender();
+};
+window.closeBoard = () => {
+    bdStop(); document.getElementById("board")?.remove(); document.body.classList.remove("board-on");
+    try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
+};
+function bdRender() {
+    const o = document.getElementById("board"); if (!o) return;
+    const name = BD.name || bdDefaultName(BD.turn);
+    o.innerHTML = `
+      <div class="bd-top">
+        <button class="bd-btn bd-quit" onclick="closeBoard()">✕</button>
+        <div class="bd-who"><span>👦👧</span><input id="bd-name" value="${name.replace(/"/g, "&quot;")}" onchange="BD_setName(this.value)" onfocus="this.select()"></div>
+        <div class="bd-stars">⭐ <b dir="ltr">${BD.stars}</b></div>
+        <button class="bd-btn ${BD.view === "learn" ? "on" : ""}" onclick="bdView('learn')">📖 ${bdT("تعلّم", "bdLearn")}</button>
+        <button class="bd-btn ${BD.view === "quiz" ? "on" : ""}" onclick="bdView('quiz')">🎯 ${bdT("اختبار", "bdQuiz")}</button>
+        <button class="bd-btn" onclick="bdShowBoard()">🏆</button>
+        <button class="bd-btn bd-next" onclick="bdNext()">➡️ ${bdT("التلميذ التالي", "bdNext")}</button>
+      </div>
+      <div class="bd-main" id="bd-main"></div>`;
+    BD.view === "quiz" ? bdQuizRound() : bdLearn();
+}
+window.BD_setName = v => { BD.name = (v || "").trim(); };
+window.bdView = v => { bdStop(); BD.view = v; if (v === "quiz") BD.q = { round: 0, total: 5, done: false }; bdRender(); };
+// --- 📖 Apprendre : la grille des 28 lettres, puis la lettre en très grand ---
+function bdLearn() {
+    const m = document.getElementById("bd-main");
+    m.innerHTML = `<div class="bd-grid">${lettres.map((x, i) => `<button class="bd-letter" style="--c:${["#FF6B6B","#4D96FF","#F5A623","#9B5DE5","#2BB673","#00A6C8","#F15BB5"][i % 7]}" onclick="bdOpen(${i})">${x.l}</button>`).join("")}</div>`;
+}
+window.bdOpen = i => {
+    BD.li = (i + lettres.length) % lettres.length;
+    const x = lettres[BD.li], m = document.getElementById("bd-main");
+    m.innerHTML = `<div class="bd-card">
+        <button class="bd-arrow" onclick="bdOpen(${BD.li - 1})">➡</button>
+        <div class="bd-big" onclick="bdPlay(${BD.li})">${x.l}</div>
+        <div class="bd-forms">${(x.formes || []).map(f => `<span>${f}</span>`).join("")}</div>
+        <div class="bd-word">${x.img ? `<img src="${x.img}" alt="" onerror="this.remove()">` : ""}<span>${x.mot || ""}</span></div>
+        <div class="bd-row"><button class="bd-btn bd-listen" onclick="bdPlay(${BD.li})">🔊 ${bdT("استمع", "wListen")}</button>
+            <button class="bd-btn bd-ok" onclick="bdStar()">⭐ ${bdT("أحسنت!", "bdWell")}</button>
+            <button class="bd-btn" onclick="bdLearn()">🔠</button></div>
+        <button class="bd-arrow" onclick="bdOpen(${BD.li + 1})">⬅</button>
+    </div>`;
+    BD.timers.push(setTimeout(() => bdPlay(BD.li), 300));
+};
+window.bdStar = () => { BD.stars++; gameSound("ok"); bdUpdateStars(); bdBurst("⭐"); };
+function bdUpdateStars() { const b = document.querySelector("#board .bd-stars b"); if (b) b.textContent = BD.stars; }
+function bdBurst(e) {
+    const o = document.getElementById("board"); if (!o) return;
+    for (let k = 0; k < 14; k++) {
+        const s = document.createElement("span"); s.className = "bd-burst"; s.textContent = e;
+        s.style.left = (10 + Math.random() * 80) + "%"; s.style.animationDelay = (Math.random() * .3) + "s";
+        o.appendChild(s); setTimeout(() => s.remove(), 1600);
+    }
+}
+// --- 🎯 Quiz : on entend une lettre, l'élève touche la bonne parmi 4 (5 questions par élève) ---
+function bdQuizRound() {
+    bdStop();
+    const q = BD.q || (BD.q = { round: 0, total: 5, done: false }), m = document.getElementById("bd-main");
+    if (q.round >= q.total) {
+        m.innerHTML = `<div class="bd-card bd-end"><div class="bd-big">${BD.stars >= 4 ? "🏆" : "🌟"}</div>
+            <h2>${bdT("أحسنت", "bdWell")} ${BD.name || bdDefaultName(BD.turn)}!</h2>
+            <div class="bd-row"><button class="bd-btn bd-next" onclick="bdNext()">➡️ ${bdT("التلميذ التالي", "bdNext")}</button>
+            <button class="bd-btn" onclick="bdView('quiz')">🔁</button></div></div>`;
+        bdBurst("🎉"); gameSound("fanfare");
+        return;
+    }
+    const ans = Math.floor(Math.random() * lettres.length);
+    const opts = shuffle([ans, ...shuffle(lettres.map((_, i) => i).filter(i => i !== ans)).slice(0, 3)]);
+    q.ans = ans; q.lock = false;
+    m.innerHTML = `<div class="bd-card">
+        <div class="bd-qhead"><span dir="ltr">${q.round + 1} / ${q.total}</span><button class="bd-btn bd-listen" onclick="bdPlay(${ans})">🔊 ${bdT("استمع", "wListen")}</button></div>
+        <div class="bd-opts">${opts.map(i => `<button class="bd-opt" id="bdo-${i}" onclick="bdAnswer(${i})">${lettres[i].l}</button>`).join("")}</div></div>`;
+    BD.timers.push(setTimeout(() => bdPlay(ans), 400));
+}
+window.bdAnswer = i => {
+    const q = BD.q; if (!q || q.lock) return;
+    const b = document.getElementById("bdo-" + i);
+    if (i === q.ans) {
+        q.lock = true; b.classList.add("ok"); BD.stars++; bdUpdateStars(); gameSound("ok"); bdBurst("⭐");
+        BD.timers.push(setTimeout(() => { q.round++; bdQuizRound(); }, 1400));
+    } else { b.classList.add("bad"); b.disabled = true; gameSound("no"); }
+};
+// --- ➡️ Élève suivant : on note le tour dans le classement, puis tout repart à zéro ---
+window.bdNext = () => {
+    bdStop();
+    const name = BD.name || bdDefaultName(BD.turn);
+    if (BD.stars > 0 || BD.name) BD.board.push({ name, stars: BD.stars });
+    const o = document.getElementById("board");
+    const card = document.createElement("div"); card.className = "bd-swap";
+    card.innerHTML = `<div><div class="bd-big">👏</div><h2>${name} : ⭐ ${BD.stars}</h2><p>${bdT("دور التلميذ التالي!", "bdNextTurn")}</p></div>`;
+    o.appendChild(card);
+    setTimeout(() => {
+        card.remove();
+        Object.assign(BD, { turn: BD.turn + 1, name: "", stars: 0, q: { round: 0, total: 5, done: false } });
+        bdRender();
+        const inp = document.getElementById("bd-name"); if (inp) { inp.focus(); inp.select(); }
+    }, 1800);
+};
+window.bdShowBoard = () => {
+    const rows = [...BD.board].sort((a, b) => b.stars - a.stars);
+    const o = document.getElementById("board");
+    const card = document.createElement("div"); card.className = "bd-swap bd-rank"; card.onclick = () => card.remove();
+    card.innerHTML = `<div><h2>🏆 ${bdT("ترتيب الحصّة", "bdRank")}</h2>
+        ${rows.length ? `<ol>${rows.map((r, k) => `<li><span>${["🥇","🥈","🥉"][k] || "⭐"} ${r.name}</span><b dir="ltr">${r.stars}</b></li>`).join("")}</ol>` : `<p>—</p>`}
+        <p class="bd-hint">${bdT("يُمسح الترتيب عند إغلاق السبّورة", "bdRankHint")}</p></div>`;
+    o.appendChild(card);
+};
+document.addEventListener("keydown", e => { if (e.key === "Escape" && document.getElementById("board") && !document.fullscreenElement) closeBoard(); });
+Object.assign(DYNAMIC_I18N, {
+    bdPupil:    { fr:"Élève", nl:"Leerling", en:"Pupil", es:"Alumno" },
+    bdLearn:    { fr:"Apprendre", nl:"Leren", en:"Learn", es:"Aprender" },
+    bdQuiz:     { fr:"Quiz", nl:"Quiz", en:"Quiz", es:"Quiz" },
+    bdNext:     { fr:"Élève suivant", nl:"Volgende leerling", en:"Next pupil", es:"Siguiente alumno" },
+    bdWell:     { fr:"Bravo", nl:"Goed zo", en:"Well done", es:"Bravo" },
+    bdNextTurn: { fr:"Au tour de l'élève suivant !", nl:"De volgende leerling is aan de beurt!", en:"Next pupil's turn!", es:"¡Le toca al siguiente alumno!" },
+    bdRank:     { fr:"Classement de la séance", nl:"Klassement van de les", en:"Session ranking", es:"Clasificación de la sesión" },
+    bdRankHint: { fr:"Le classement s'efface à la fermeture du tableau", nl:"Het klassement wordt gewist bij het sluiten", en:"The ranking is cleared when the board closes", es:"La clasificación se borra al cerrar la pizarra" },
 });
