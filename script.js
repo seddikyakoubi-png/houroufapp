@@ -1743,7 +1743,7 @@ async function loadTeacherDashboard(){
             const hasPin = data.pin ? "🔐" : "🔓";
             const pinBtn = `<button class="btn-pin-student" onclick="setPinForStudent('${id}', '${name}')" title="Code personnel">${hasPin}</button>`;
             const msgBtn = window._famParentMode ? "" : `<button class="btn-pin-student" onclick="openMessageModal('${id}', '${name}')" title="Envoyer un message au parent">✉️</button>`;
-            return `<tr><td><strong>${name}</strong>${levelPillHtml(id, data)}${gameSummaryHtml(data)}</td><td><div class="progress-mini"><div class="progress-mini-bar"><div class="progress-mini-fill" style="width:${pct}%"></div></div><span>${pct}%</span></div></td><td>${avgS}${avgS!=="-"?"%":""} (${sc.length})</td><td>${harakatCellHtml(data)}</td><td><button class="qn-open" onclick="showQuranNames('${id}', '${name.replace(/'/g, "\\'")}')">📖 ${quranSourahsCompleted(data)} ✅</button></td><td>${date}</td><td style="display:flex;gap:6px">${pinBtn}${msgBtn}<button class="btn-reset-student" onclick="resetOneStudent('${id}')">🔄</button></td></tr>`;}).join("");
+            return `<tr><td><strong>${name}</strong>${levelPillHtml(id, data)}${gameSummaryHtml(data)}</td><td><div class="progress-mini"><div class="progress-mini-bar"><div class="progress-mini-fill" style="width:${pct}%"></div></div><span>${pct}%</span></div></td><td>${avgS}${avgS!=="-"?"%":""} (${sc.length})</td><td>${harakatCellHtml(data)}</td><td><button class="qn-open" onclick="showQuranNames('${id}', '${name.replace(/'/g, "\\'")}')">📖 ${quranSourahsCompleted(data)} ✅</button></td><td>${date}</td><td style="display:flex;gap:6px">${pinBtn}${msgBtn}<button class="btn-reset-student" onclick="resetOneStudent('${id}')" title="${bi("إعادة تقدّم التلميذ إلى الصفر", "resetStuTip")}">🔄</button></td></tr>`;}).join("");
 
     // Draw charts
     setTimeout(() => {
@@ -1758,7 +1758,16 @@ function buildHeatmap(students,gridId){
     const max=Math.max(...fail,1);
     document.getElementById(gridId).innerHTML=lettres.map((item,i)=>{const h=fail[i]/max;const r=Math.round(255*h),g=Math.round(255*(1-h*0.7));return `<div class="heat-cell" style="background:rgba(${r},${g},80,0.2);border:2px solid rgba(${r},${g},80,0.5)"><span>${item.l}</span><span class="heat-label">${fail[i]}</span></div>`;}).join("");
 }
-window.resetOneStudent=async id=>{if(!confirm("Réinitialiser cet élève ?"))return;await delStudent(id);await loadTeacherDashboard();};
+// 🔄 Remise à zéro d'un élève : efface sa progression (lettres, voyelles, quiz, Coran, étoiles, badges, mots),
+// mais garde son niveau (1 ou 2) et sa photo. Son compte et son code de connexion ne changent pas.
+window.resetOneStudent=async id=>{
+    if(!confirm(bi("إعادة تقدّم هذا التلميذ إلى الصفر؟ ستُمحى الحروف والحركات والاختبارات والقرآن والنجوم والأوسمة. يبقى مستواه وصورته.", "resetStuAsk")))return;
+    let keep = {};
+    try { const d = await getStudentData(id); ["niveau", "photo", "avatar"].forEach(k => { if (d && d[k] !== undefined) keep[k] = d[k]; }); } catch (e) {}
+    await delStudent(id);
+    if (Object.keys(keep).length) { try { await setDoc(doc(db, "eleves", id), keep, { merge: true }); } catch (e) {} }
+    await loadTeacherDashboard();
+};
 
 // ===================================================================
 // 🎙️ ENREGISTREMENT VOCAL DE L'ÉLÈVE (Coran, Vocabulaire, Lettres)
@@ -10400,6 +10409,8 @@ window.bdShowBoard = () => {
 };
 document.addEventListener("keydown", e => { if (e.key === "Escape" && document.getElementById("board") && !document.fullscreenElement) closeBoard(); });
 Object.assign(DYNAMIC_I18N, {
+    resetStuTip: { fr:"Remettre la progression de l'élève à zéro", nl:"Voortgang van de leerling op nul zetten", en:"Reset the pupil's progress", es:"Poner a cero el progreso del alumno" },
+    resetStuAsk: { fr:"Remettre la progression de cet élève à zéro ? Lettres, voyelles, quiz, Coran, étoiles et badges seront effacés. Son niveau et sa photo sont gardés.", nl:"De voortgang van deze leerling op nul zetten? Letters, klinkers, quizzen, Koran, sterren en badges worden gewist. Niveau en foto blijven behouden.", en:"Reset this pupil's progress? Letters, vowels, quizzes, Quran, stars and badges will be erased. Level and photo are kept.", es:"¿Poner a cero el progreso de este alumno? Se borrarán letras, vocales, pruebas, Corán, estrellas e insignias. Se conservan su nivel y su foto." },
     bdPupil:    { fr:"Élève", nl:"Leerling", en:"Pupil", es:"Alumno" },
     bdLearn:    { fr:"Apprendre", nl:"Leren", en:"Learn", es:"Aprender" },
     bdQuiz:     { fr:"Quiz", nl:"Quiz", en:"Quiz", es:"Quiz" },
