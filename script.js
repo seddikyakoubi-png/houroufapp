@@ -1379,7 +1379,7 @@ function loadLetter(){
     const fe=document.getElementById("letter-forms");fe.innerHTML="";
     item.formes.forEach(f=>{const b=document.createElement("span");b.className="letter-form-badge";b.textContent=f;fe.appendChild(b);});
     isFlipped=false;document.getElementById("letter-card-inner").classList.remove("flipped");
-    setTimeout(()=>document.getElementById("audio").play().catch(()=>{}),300);buildDots();
+    setTimeout(()=>document.getElementById("audio").play().catch(()=>{}),300+(window._sayDelay||0));window._sayDelay=0;buildDots();
 }
 async function buildDots(){
     const el=document.getElementById("letter-dots");el.innerHTML="";
@@ -10420,3 +10420,75 @@ Object.assign(DYNAMIC_I18N, {
     bdRank:     { fr:"Classement de la séance", nl:"Klassement van de les", en:"Session ranking", es:"Clasificación de la sesión" },
     bdRankHint: { fr:"Le classement s'efface à la fermeture du tableau", nl:"Het klassement wordt gewist bij het sluiten", en:"The ranking is cleared when the board closes", es:"La clasificación se borra al cerrar la pizarra" },
 });
+
+
+// ============================================================
+//  🔈 ANNONCES VOCALES DU MENU (voix du professeur, sons/menu/<clé>.mp3)
+//  Quand l'élève touche un niveau, un onglet, un sous-menu ou un bouton, il entend son nom.
+//  Seulement côté élève, jamais pendant une visite guidée. Un fichier absent est simplement ignoré.
+//  Quand l'activité joue aussitôt un son (mot, lettre), elle attend la fin de l'annonce.
+// ============================================================
+const SAY_TAB = { learn:"menu_learn", harakat:"menu_harakat", quiz:"menu_quiz", games:"menu_games", trace:"menu_trace",
+    exercises:"menu_exercises", vocab:"menu_vocab", quran:"menu_quran", words:"menu_words", rules:"menu_rules", themes:"menu_themes" };
+const SAY_THEME = { fam:"sub_family", dar:"sub_house", sch:"sub_school", col:"sub_colors", num:"sub_numbers", body:"sub_body", food:"sub_food" };
+const SAY_VOCAB = { all:"sub_all", letters:"sub_letters", family:"sub_family", colors:"sub_colors", body:"sub_body", house:"sub_house" };
+const SAY_QUIZ = { image:"sub_q_image", letter:"sub_q_letter", word:"sub_q_word", harakat:"sub_q_syllable" };
+let _sayAudio = null;
+const sayOn = () => currentRole === "student" && !window._tourRunning;
+// Joue l'annonce ; renvoie une promesse résolue à la fin (ou tout de suite si pas de fichier)
+function say(key) {
+    return new Promise(resolve => {
+        if (!key || !sayOn()) return resolve(0);
+        try { _sayAudio?.pause(); } catch (e) {}
+        const a = new Audio(`sons/menu/${key}.mp3`); _sayAudio = a;
+        const t0 = Date.now(); let done = false;
+        const end = () => { if (!done) { done = true; resolve(Date.now() - t0); } };
+        a.onended = end; a.onerror = end;
+        a.play().catch(end);
+        setTimeout(end, 4500);
+    });
+}
+// Annonce, puis lance l'activité (pour ne pas mélanger la voix de l'annonce et le premier son)
+const sayThen = (key, fn) => say(key).then(() => fn());
+window.sayMenu = say;
+
+// Niveaux
+const _setMenuLevelSay = window.setMenuLevel;
+// annonce seulement sur un vrai clic de l'élève (pas à l'ouverture automatique du menu)
+const userClick = () => !!(window.event && window.event.isTrusted && window.event.type === "click");
+window.setMenuLevel = (n) => {
+    if (userClick() && currentRole === "student" && !(n === 2 && studentLevel() < 2)) { say(n === 2 ? "menu_niv2" : "menu_niv1"); window._sayHoldUntil = Date.now() + 1500; }
+    _setMenuLevelSay(n);
+};
+// Onglets (niveau 1 et 2)
+const _switchTabSay = window.switchTab;
+window.switchTab = (name, btn) => {
+    const id = (btn?.id || "").replace("tab-btn-", "");
+    if (userClick() && btn && btn.classList?.contains("tab-btn") && !btn.classList.contains("active") && !(Date.now() < (window._sayHoldUntil || 0))) say(SAY_TAB[id] || SAY_TAB[name]);
+    _switchTabSay(name, btn);
+};
+// Quiz du niveau 1 : le choix du type de quiz (le quiz attend la fin de l'annonce)
+["startQuiz"].forEach(fn => { const f = window[fn]; if (typeof f === "function") window[fn] = (m, ...r) => sayThen(SAY_QUIZ[m], () => f(m, ...r)); });
+{ const f = window.startHarakatQuizMenu; if (typeof f === "function") window.startHarakatQuizMenu = (...r) => sayThen("sub_q_syllable", () => f(...r)); }
+// Vocabulaire du niveau 1
+{ const f = window.filterVocab; if (typeof f === "function") window.filterVocab = (c, b) => { say(SAY_VOCAB[c]); return f(c, b); }; }
+// Jeux
+{ const f = window.balloonsStart; if (typeof f === "function") window.balloonsStart = (...r) => sayThen("sub_g_balloons", () => f(...r)); }
+{ const f = window.memoryStart; if (typeof f === "function") window.memoryStart = (...r) => sayThen("sub_g_memory", () => f(...r)); }
+// Écran d'une lettre
+{ const f = window.flipCard; window.flipCard = () => { say("btn_flip"); f(); }; }
+{ const f = window.nextLetter; window.nextLetter = () => { if (sayOn()) window._sayDelay = 1300; say("btn_next"); f(); }; }
+{ const f = window.prevLetter; window.prevLetter = () => { if (sayOn()) window._sayDelay = 1500; say("btn_prev"); f(); }; }
+{ const f = window.markLearned; if (typeof f === "function") window.markLearned = (...r) => { say("btn_got"); return f(...r); }; }
+// Niveau 2 : les activités et les thèmes
+{ const f = window.wordsGrid; window.wordsGrid = (...r) => { if (!document.querySelector(".w-grid")) say("sub_w_learn"); return f(...r); }; }
+{ const f = window.wordsBuildStart; window.wordsBuildStart = () => sayThen("sub_w_build", f); }
+{ const f = window.wordsHearStart; window.wordsHearStart = (test) => sayThen(test ? "sub_w_test" : "sub_w_hear", () => f(test)); }
+{ const f = window.wordsSortStart; window.wordsSortStart = (test) => sayThen(test ? "sub_w_test" : "sub_w_sort", () => f(test)); }
+{ const f = window.wordsThemePick; window.wordsThemePick = (kind) => { say(kind === "pic" ? "sub_w_pic" : kind === "hear" ? "sub_w_hear" : "sub_w_theme_test"); return f(kind); }; }
+{ const f = window.wordsThemeGo; window.wordsThemeGo = (kind, g) => { document.querySelectorAll(".gb-modal-bg").forEach(m => m.remove()); return sayThen(SAY_THEME[g], () => f(kind, g)); }; }
+// Le choix du champion
+{ const f = window.openPetPicker; window.openPetPicker = (...r) => { say("champ_choose"); return f(...r); }; }
+{ const f = window.chooseChamp; window.chooseChamp = (k) => { say(k === "lift" ? "champ_lift" : k === "duel" ? "champ_duel" : "champ_pet"); return f(k); }; }
+// Retour au menu depuis l'écran d'une lettre
+document.addEventListener("click", e => { const b = e.target.closest?.("#screen-letter .btn-back, #screen-letter [onclick*='showMenu']"); if (b) say("btn_back"); }, true);
