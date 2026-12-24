@@ -14,7 +14,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>حروفي - تعلم الأبجدية العربية</title>
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&family=Noto+Naskh+Arabic:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20261222">
+    <link rel="stylesheet" href="style.css?v=20261223">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -79,9 +79,9 @@
                 <!-- ÉLÈVE / PARENT : 3 étapes -->
                 <div id="form-student" class="login-form-block">
                     <ol class="wl-steps" id="wl-steps">
-                        <li data-s="1" onclick="wlGoBack(1)"><b>١</b><span data-wl="stepSchool"></span></li>
-                        <li data-s="2" onclick="wlGoBack(2)"><b>٢</b><span data-wl="stepClass"></span></li>
-                        <li data-s="3"><b>٣</b><span data-wl="stepMe"></span></li>
+                        <li data-s="1" onclick="wlGoBack(1)"><b>1</b><span data-wl="stepSchool"></span></li>
+                        <li data-s="2" onclick="wlGoBack(2)"><b>2</b><span data-wl="stepClass"></span></li>
+                        <li data-s="3"><b>3</b><span data-wl="stepMe"></span></li>
                     </ol>
 
                     <div class="wl-step" data-step="1">
@@ -203,6 +203,7 @@
         <button class="tab-btn" id="tab-btn-words" onclick="wordsTab(1,this)"><span class="tab-label"><span class="tab-dot">🧩</span> كلمات</span></button>
         <button class="tab-btn" id="tab-btn-rules" onclick="wordsTab(2,this)"><span class="tab-label"><span class="tab-dot">☀️</span> قواعد القراءة</span></button>
         <button class="tab-btn" id="tab-btn-themes" onclick="wordsTab(3,this)"><span class="tab-label"><span class="tab-dot">🎨</span> مفردات حسب المواضيع</span></button>
+        <button class="tab-btn" id="tab-btn-sentences" onclick="wordsTab(4,this)"><span class="tab-label"><span class="tab-dot">💬</span> جمل قصيرة</span></button>
         <button class="tab-btn" id="tab-btn-quran" onclick="switchTab('quran',this)"><span class="tab-label"><span class="tab-dot">🕌</span> القرآن</span></button>
     </div>
     <div id="tab-learn" class="tab-content active">
@@ -931,6 +932,6 @@
     </div>
 </div>
 
-<script type="module" src="script.js?v=20261222"></script>
+<script type="module" src="script.js?v=20261223"></script>
 </body>
 </html>

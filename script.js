@@ -295,6 +295,7 @@ const FEATURE_I18N = {
     "tab-btn-words":      { emoji:"🧩", ar:"اقرأ الكلمات", fr:"Lire des mots", nl:"Woorden lezen", en:"Reading words", es:"Leer palabras" },
     "btn-board":          { emoji:"🖥️", ar:"السبّورة", fr:"Tableau", nl:"Digibord", en:"Board", es:"Pizarra" },
     "tab-btn-themes":     { emoji:"🎨", ar:"مفردات حسب المواضيع", fr:"Vocabulaire par thèmes", nl:"Woordenschat per thema", en:"Vocabulary by theme", es:"Vocabulario por temas" },
+    "tab-btn-sentences":  { emoji:"💬", ar:"جمل قصيرة", fr:"Petites phrases", nl:"Korte zinnen", en:"Short sentences", es:"Frases cortas" },
     "tab-btn-rules":      { emoji:"☀️", ar:"قواعد القراءة", fr:"Règles de lecture", nl:"Leesregels", en:"Reading rules", es:"Reglas de lectura" },
     "tab-btn-vocab":      { emoji:"🗂️", ar:"مفردات", fr:"Vocabulaire",      nl:"Woordenschat",     en:"Vocabulary",  es:"Vocabulario" },
     "tab-btn-quran":      { emoji:"🕌", ar:"القرآن", fr:"Coran",            nl:"Koran",            en:"Quran",       es:"Corán" },
@@ -4176,23 +4177,24 @@ const GAME_CHALLENGES = [
     { id:"quiz8",    emoji:"🏆", ar:"احصل على 8/10 في اختبار",           tr:{ fr:"Obtiens au moins 8/10 à un quiz", nl:"Haal minstens 8/10 in een quiz", en:"Score at least 8/10 in a quiz", es:"Consigue al menos 8/10 en un cuestionario" }, target:1 },
     { id:"hq",       emoji:"🔊", ar:"أكمل اختبار المقاطع",              tr:{ fr:"Termine un quiz « Quelle syllabe entends-tu ? »", nl:"Maak een quiz « Welke lettergreep hoor je? »", en:"Finish a « Which syllable do you hear? » quiz", es:"Termina un cuestionario « ¿Qué sílaba oyes? »" }, target:1 },
     { id:"series",   emoji:"🎵", ar:"استمع إلى سلسلة حتى النهاية",       tr:{ fr:"Écoute une série de syllabes jusqu'au bout", nl:"Beluister een reeks lettergrepen helemaal", en:"Listen to a syllable series to the end", es:"Escucha una serie de sílabas hasta el final" }, target:1 },
-    { id:"compare3", emoji:"🎤", ar:"سجّل صوتك وقارن ٣ مرات",           tr:{ fr:"Enregistre-toi et compare 3 fois", nl:"Neem jezelf 3 keer op en vergelijk", en:"Record yourself and compare 3 times", es:"Grábate y compara 3 veces" }, target:3 },
-    { id:"word3",    emoji:"✏️", ar:"كوّن كلمة من ٣ مقاطع واستمع إليها", tr:{ fr:"Compose et écoute un mot de 3 syllabes", nl:"Maak en beluister een woord van 3 lettergrepen", en:"Build and listen to a 3-syllable word", es:"Forma y escucha una palabra de 3 sílabas" }, target:1 },
-    { id:"listen15", emoji:"👂", ar:"استمع إلى ١٥ حرفًا أو مقطعًا",      tr:{ fr:"Écoute 15 lettres ou syllabes", nl:"Beluister 15 letters of lettergrepen", en:"Listen to 15 letters or syllables", es:"Escucha 15 letras o sílabas" }, target:15 },
-    { id:"xp40",     emoji:"⭐", ar:"اجمع ٤٠ نجمة اليوم",                tr:{ fr:"Gagne 40 ⭐ aujourd'hui", nl:"Verdien vandaag 40 ⭐", en:"Earn 40 ⭐ today", es:"Gana 40 ⭐ hoy" }, target:40 },
+    { id:"compare3", emoji:"🎤", ar:"سجّل صوتك وقارن 3 مرات",           tr:{ fr:"Enregistre-toi et compare 3 fois", nl:"Neem jezelf 3 keer op en vergelijk", en:"Record yourself and compare 3 times", es:"Grábate y compara 3 veces" }, target:3 },
+    { id:"word3",    emoji:"✏️", ar:"كوّن كلمة من 3 مقاطع واستمع إليها", tr:{ fr:"Compose et écoute un mot de 3 syllabes", nl:"Maak en beluister een woord van 3 lettergrepen", en:"Build and listen to a 3-syllable word", es:"Forma y escucha una palabra de 3 sílabas" }, target:1 },
+    { id:"listen15", emoji:"👂", ar:"استمع إلى 15 حرفًا أو مقطعًا",      tr:{ fr:"Écoute 15 lettres ou syllabes", nl:"Beluister 15 letters of lettergrepen", en:"Listen to 15 letters or syllables", es:"Escucha 15 letras o sílabas" }, target:15 },
+    { id:"xp40",     emoji:"⭐", ar:"اجمع 40 نجمة اليوم",                tr:{ fr:"Gagne 40 ⭐ aujourd'hui", nl:"Verdien vandaag 40 ⭐", en:"Earn 40 ⭐ today", es:"Gana 40 ⭐ hoy" }, target:40 },
 ];
 
 const HK_CAT_TOTAL = () => Object.fromEntries(Object.keys(HK_CATS).map(c => [c, hkAllSyllables(HK_CATS[c].keys).length]));
 const GAME_BADGES = [
-    { id:"words10", e:"🧩", ar:"١٠ كلمات", tr:{ fr:"10 mots lus", nl:"10 woorden gelezen", en:"10 words read", es:"10 palabras leídas" }, t:g => (g.c.wordsRead || 0) >= 10 },
+    { id:"words10", e:"🧩", ar:"10 كلمات", tr:{ fr:"10 mots lus", nl:"10 woorden gelezen", en:"10 words read", es:"10 palabras leídas" }, t:g => (g.c.wordsRead || 0) >= 10 },
     { id:"themes7", e:"🎨", ar:"المواضيع السبعة", tr:{ fr:"Les 7 thèmes", nl:"De 7 thema's", en:"The 7 themes", es:"Los 7 temas" }, t:g => !!g.c.themesAll },
     { id:"alTest", e:"🌗", ar:"الشمس والقمر", tr:{ fr:"Soleil et lune", nl:"Zon en maan", en:"Sun and moon", es:"Sol y luna" }, t:g => !!g.c.alTestOk },
+    { id:"sentTest", e:"💬", ar:"قارئ الجمل", tr:{ fr:"Lecteur de phrases", nl:"Zinnenlezer", en:"Sentence reader", es:"Lector de frases" }, t:g => !!g.c.sentTestOk },
     { id:"wordsTest", e:"📖", ar:"قارئ الكلمات", tr:{ fr:"Lecteur de mots", nl:"Woordenlezer", en:"Word reader", es:"Lector de palabras" }, t:g => !!g.c.wordTestOk },
-    { id:"games10", e:"🎮", ar:"١٠ ألعاب", tr:{ fr:"10 jeux terminés", nl:"10 spellen gespeeld", en:"10 games finished", es:"10 juegos terminados" }, t:g => (g.c.games || 0) >= 10 },
+    { id:"games10", e:"🎮", ar:"10 ألعاب", tr:{ fr:"10 jeux terminés", nl:"10 spellen gespeeld", en:"10 games finished", es:"10 juegos terminados" }, t:g => (g.c.games || 0) >= 10 },
     { id:"first_quiz", e:"🎯", ar:"أول اختبار", tr:{"fr": "Premier quiz", "nl": "Eerste quiz", "en": "First quiz", "es": "Primer cuestionario"}, t:g => g.c.quizzes >= 1 },
     { id:"perfect", e:"✨", ar:"بدون خطأ", tr:{"fr": "Un quiz sans faute", "nl": "Een foutloze quiz", "en": "A perfect quiz", "es": "Un cuestionario perfecto"}, t:g => g.c.perfect >= 1 },
-    { id:"perfect10", e:"💎", ar:"١٠ اختبارات كاملة", tr:{"fr": "10 quiz sans faute", "nl": "10 foutloze quizzen", "en": "10 perfect quizzes", "es": "10 cuestionarios perfectos"}, t:g => g.c.perfect >= 10 },
-    { id:"streak3", e:"🔥", ar:"٣ أيام متتالية", tr:{"fr": "3 jours de suite", "nl": "3 dagen op rij", "en": "3 days in a row", "es": "3 días seguidos"}, t:g => g.best >= 3 },
+    { id:"perfect10", e:"💎", ar:"10 اختبارات كاملة", tr:{"fr": "10 quiz sans faute", "nl": "10 foutloze quizzen", "en": "10 perfect quizzes", "es": "10 cuestionarios perfectos"}, t:g => g.c.perfect >= 10 },
+    { id:"streak3", e:"🔥", ar:"3 أيام متتالية", tr:{"fr": "3 jours de suite", "nl": "3 dagen op rij", "en": "3 days in a row", "es": "3 días seguidos"}, t:g => g.best >= 3 },
     { id:"streak7", e:"☄️", ar:"أسبوع كامل", tr:{"fr": "7 jours de suite", "nl": "7 dagen op rij", "en": "7 days in a row", "es": "7 días seguidos"}, t:g => g.best >= 7 },
     { id:"streak30", e:"🏆", ar:"شهر كامل", tr:{"fr": "30 jours de suite", "nl": "30 dagen op rij", "en": "30 days in a row", "es": "30 días seguidos"}, t:g => g.best >= 30 },
     { id:"ear50", e:"👂", ar:"أذن ذهبية", tr:{"fr": "Bonne oreille : 50 syllabes maîtrisées", "nl": "Goed oor: 50 lettergrepen beheerst", "en": "Good ear: 50 syllables mastered", "es": "Buen oído: 50 sílabas dominadas"}, t:g => (g.hk?.all || 0) >= 50 },
@@ -4203,8 +4205,8 @@ const GAME_BADGES = [
     { id:"builder10", e:"🧱", ar:"بنّاء الكلمات", tr:{"fr": "10 mots composés", "nl": "10 woorden samengesteld", "en": "10 words built", "es": "10 palabras formadas"}, t:g => g.c.words >= 10 },
     { id:"dj10", e:"🎧", ar:"عازف المقاطع", tr:{"fr": "10 séries écoutées", "nl": "10 reeksen beluisterd", "en": "10 series listened to", "es": "10 series escuchadas"}, t:g => g.c.series >= 10 },
     { id:"letters28", e:"🌟", ar:"كلّ الحروف", tr:{"fr": "Les 28 lettres apprises", "nl": "Alle 28 letters geleerd", "en": "All 28 letters learned", "es": "Las 28 letras aprendidas"}, t:g => (g.learned || 0) >= 28 },
-    { id:"level5", e:"🦉", ar:"المستوى ٥", tr:{"fr": "Niveau 5 atteint", "nl": "Niveau 5 bereikt", "en": "Level 5 reached", "es": "Nivel 5 alcanzado"}, t:g => gameLevel(g.xp) >= 5 },
-    { id:"challenger", e:"🎖️", ar:"٥ تحديات", tr:{"fr": "5 défis du jour réussis", "nl": "5 dagelijkse uitdagingen gehaald", "en": "5 daily challenges completed", "es": "5 retos del día superados"}, t:g => g.c.challenges >= 5 },
+    { id:"level5", e:"🦉", ar:"المستوى 5", tr:{"fr": "Niveau 5 atteint", "nl": "Niveau 5 bereikt", "en": "Level 5 reached", "es": "Nivel 5 alcanzado"}, t:g => gameLevel(g.xp) >= 5 },
+    { id:"challenger", e:"🎖️", ar:"5 تحديات", tr:{"fr": "5 défis du jour réussis", "nl": "5 dagelijkse uitdagingen gehaald", "en": "5 daily challenges completed", "es": "5 retos del día superados"}, t:g => g.c.challenges >= 5 },
 ];
 
 let _game = null, _gameSaveTimer = null, _gameQueue = [], _gameModalOpen = false;
@@ -4290,6 +4292,7 @@ function gameEvent(type, info = {}) {
         case "wordRight": xp = Math.max(0, Math.min(2, 60 - (g.dayWords || 0))); g.dayWords = (g.dayWords || 0) + xp; break;
         case "themeTest": g.c.themeTests = (g.c.themeTests || 0) + 1; xp = info.pass ? 20 : 5; if (info.pass) gameSound("win"); if (info.all) g.c.themesAll = 1; break;
         case "alTest":    g.c.alTests = (g.c.alTests || 0) + 1; xp = info.pass ? 20 : 5; if (info.pass) { g.c.alTestOk = 1; gameSound("win"); } break;
+        case "sentTest":  g.c.sentTests = (g.c.sentTests || 0) + 1; xp = info.pass ? 20 : 5; if (info.pass) { g.c.sentTestOk = 1; gameSound("win"); } break;
         case "wordTest":  g.c.wordTests = (g.c.wordTests || 0) + 1; xp = info.pass ? 20 : 5; if (info.pass) { g.c.wordTestOk = 1; gameSound("win"); } break;
         // 🎮 Mini-jeux (ballons, memory) : plafond quotidien pour garder l'équilibre avec l'apprentissage
         case "gameRight": xp = Math.max(0, Math.min(GAME_XP.gameRight, GAME_GAMES_CAP - (g.dayGame || 0))); g.dayGame = (g.dayGame || 0) + xp; break;
@@ -4337,7 +4340,7 @@ function gameCheckChallenge() {
     const g = _game, def = GAME_CHALLENGES.find(c => c.id === g.ch?.id);
     if (!def || g.ch.done || g.ch.n < def.target) return;
     g.ch.done = true; g.c.challenges++;
-    gameCelebrate(def.emoji, bi("نجحت في تحدّي اليوم! +٢٥ ⭐", "gChallengeDone"), gTr(def.ar, def.tr));
+    gameCelebrate(def.emoji, bi("نجحت في تحدّي اليوم! +25 ⭐", "gChallengeDone"), gTr(def.ar, def.tr));
     gameAddXp(GAME_XP.challenge);
 }
 function gameCheckBadges(silent) {
@@ -4540,7 +4543,7 @@ function renderDemoNews() {
     const N = (e, ar, t, d) => [e, ar, L === "ar" ? "" : (t[L] || t.fr), d[L] || d.fr];
     const pupil = [
         N("🔤", "الحركات بصوت المعلم", { fr:"Harakat avec la voix de l'enseignant", nl:"Harakat met de stem van de leerkracht", en:"Harakat in the teacher's voice", es:"Harakat con la voz del profesor" },
-               { ar:"٣٠٣ مقاطع: الحركات القصيرة والسكون والمدّ والشدّة والتنوين", fr:"303 syllabes : voyelles brèves, soukoun, madd, chadda, tanwin", nl:"303 lettergrepen: korte klinkers, soekoen, madd, sjadda, tanwien", en:"303 syllables: short vowels, sukun, madd, shadda, tanwin", es:"303 sílabas: vocales breves, sukún, madd, shadda, tanwín" }),
+               { ar:"303 مقاطع: الحركات القصيرة والسكون والمدّ والشدّة والتنوين", fr:"303 syllabes : voyelles brèves, soukoun, madd, chadda, tanwin", nl:"303 lettergrepen: korte klinkers, soekoen, madd, sjadda, tanwien", en:"303 syllables: short vowels, sukun, madd, shadda, tanwin", es:"303 sílabas: vocales breves, sukún, madd, shadda, tanwín" }),
         N("🎵", "سلاسل المقاطع وتكوين الكلمات", { fr:"Séries de syllabes et mots", nl:"Lettergreepreeksen en woorden", en:"Syllable series and words", es:"Series de sílabas y palabras" },
                { ar:"قراءة متتالية بالسرعة المختارة، ثمّ يكوّن التلميذ كلماته ويسمعها مقروءةً موصولة", fr:"Lecture en série à la vitesse choisie, puis l'élève compose ses mots et les entend lus d'un trait", nl:"Reeksen op het gekozen tempo; daarna maakt de leerling woorden en hoort ze vloeiend gelezen", en:"Series at the chosen speed; then the pupil builds words and hears them read smoothly", es:"Series a la velocidad elegida; luego el alumno forma palabras y las oye leídas de corrido" }),
         N("🎤", "استمع إلى نفسك وقارن", { fr:"Écoute-toi et compare", nl:"Luister naar jezelf en vergelijk", en:"Listen to yourself and compare", es:"Escúchate y compara" },
@@ -4554,7 +4557,7 @@ function renderDemoNews() {
         N("📊", "متابعة دقيقة", { fr:"Un suivi précis", nl:"Nauwkeurige opvolging", en:"Detailed tracking", es:"Seguimiento detallado" },
                { ar:"الحروف والحركات والاختبارات وأسماء السور المحفوظة، لكلّ تلميذ ولكلّ قسم", fr:"Lettres, harakat, quiz et noms des sourates mémorisées, par élève et par classe", nl:"Letters, harakat, quizzen en namen van de gememoriseerde soera's, per leerling en per klas", en:"Letters, harakat, quizzes and names of memorised surahs, per pupil and per class", es:"Letras, harakat, cuestionarios y nombres de las suras memorizadas, por alumno y por clase" }),
         N("📱", "دخول سهل ورمز QR", { fr:"Connexion simple + QR code", nl:"Eenvoudig aanmelden + QR-code", en:"Easy sign-in + QR code", es:"Acceso fácil + código QR" },
-               { ar:"استقبال مطمئن، ودخول في ٣ خطوات، ورمز QR يكتب رمز المدرسة تلقائيًا", fr:"Accueil rassurant, connexion en 3 étapes ; le QR de l'école remplit le code tout seul", nl:"Geruststellend onthaal, aanmelden in 3 stappen; de QR-code vult de schoolcode zelf in", en:"Friendly welcome, 3-step sign-in; the school QR fills in the code", es:"Bienvenida tranquilizadora, acceso en 3 pasos; el QR rellena el código" }),
+               { ar:"استقبال مطمئن، ودخول في 3 خطوات، ورمز QR يكتب رمز المدرسة تلقائيًا", fr:"Accueil rassurant, connexion en 3 étapes ; le QR de l'école remplit le code tout seul", nl:"Geruststellend onthaal, aanmelden in 3 stappen; de QR-code vult de schoolcode zelf in", en:"Friendly welcome, 3-step sign-in; the school QR fills in the code", es:"Bienvenida tranquilizadora, acceso en 3 pasos; el QR rellena el código" }),
         N("🧭", "مساعد دائم وجولات", { fr:"Assistant ❓ et visites animées", nl:"Assistent ❓ en rondleidingen", en:"❓ Assistant and animated tours", es:"Asistente ❓ y visitas animadas" },
                { ar:"في كلّ شاشة: ماذا أفعل، وما الجديد، وجولة مشروحة بالصوت", fr:"Sur chaque écran : quoi faire, les nouveautés, et une visite commentée à voix haute", nl:"Op elk scherm: wat te doen, het nieuws en een rondleiding met stem", en:"On every screen: what to do, what's new, and a spoken tour", es:"En cada pantalla: qué hacer, novedades y una visita narrada" }),
         N("🌍", "أربع لغات", { fr:"4 langues à côté de l'arabe", nl:"4 talen naast het Arabisch", en:"4 languages alongside Arabic", es:"4 idiomas junto al árabe" },
@@ -4750,7 +4753,7 @@ const TOURS = {
     { sel: "#harakat-series", audio: "tour_9", arLong: "اسْتَمِعْ إِلَى سَلَاسِلِ المَقَاطِعِ، وَكَوِّنْ كَلِمَاتِكَ بِنَفْسِكَ.", ...T("استمع إلى سلاسل المقاطع وكوّن كلماتك", "Écoute des séries de syllabes et compose tes propres mots.", "Beluister reeksen lettergrepen en maak je eigen woorden.", "Listen to syllable series and build your own words.", "Escucha series de sílabas y forma tus propias palabras.") },
     { do: goTab("quiz"), sel: "#tab-btn-quiz", tap: true, audio: "tour_10", arLong: "اخْتَبِرْ نَفْسَكَ، وَارْبَحِ الأَوْسِمَةَ.", ...T("اختبر نفسك واربح الأوسمة", "Teste-toi avec les quiz et gagne des badges.", "Test jezelf met de quizzen en verdien badges.", "Test yourself with quizzes and earn badges.", "Ponte a prueba y gana insignias.") },
     { do: goTab("quran"), sel: "#tab-btn-quran", tap: true, audio: "tour_11", arLong: "وَاحْفَظِ السُّوَرَ آيَةً بَعْدَ آيَةٍ.", ...T("واحفظ السور آيةً بعد آية", "Et mémorise les sourates, verset après verset.", "En leer de soera's uit je hoofd, vers na vers.", "And memorise the surahs, verse by verse.", "Y memoriza las suras, versículo a versículo.") },
-    { do: goTab("learn"), sel: null, audio: "tour_12", arLong: "خَمْسَ عَشْرَةَ دَقِيقَةً كُلَّ يَوْمٍ، وَتُصْبِحُ بَطَلًا! هَيَّا نَبْدَأُ!", ...T("١٥ دقيقة كلّ يوم وتصبح بطلًا!", "15 minutes par jour, et tu deviendras un champion ! Allez, on commence !", "15 minuten per dag, en je wordt een kampioen! Kom, we beginnen!", "15 minutes a day, and you'll become a champion! Let's start!", "¡15 minutos al día y serás un campeón! ¡Vamos a empezar!") },
+    { do: goTab("learn"), sel: null, audio: "tour_12", arLong: "خَمْسَ عَشْرَةَ دَقِيقَةً كُلَّ يَوْمٍ، وَتُصْبِحُ بَطَلًا! هَيَّا نَبْدَأُ!", ...T("15 دقيقة كلّ يوم وتصبح بطلًا!", "15 minutes par jour, et tu deviendras un champion ! Allez, on commence !", "15 minuten per dag, en je wordt een kampioen! Kom, we beginnen!", "15 minutes a day, and you'll become a champion! Let's start!", "¡15 minutos al día y serás un campeón! ¡Vamos a empezar!") },
   ]},
   harakat: { icon: "🔤", title: T("الحركات", "Les voyelles (harakat)", "De klinkers (harakat)", "Vowels (harakat)", "Las vocales (harakat)"), steps: [
     { do: goTab("harakat"), sel: "#harakat-letter-strip", ...T("اختر حرفًا من الشريط", "Choisis une lettre dans la bande du haut.", "Kies een letter in de balk bovenaan.", "Choose a letter in the top strip.", "Elige una letra en la franja de arriba.") },
@@ -4776,8 +4779,8 @@ const TOURS = {
   game: { icon: "🎮", title: T("مغامرة حروفي", "Hourouf Aventure", "Hourouf Avontuur", "Hourouf Adventure", "Aventura Hourouf"), steps: [
     { sel: ".gb-mascot", ...T("رفيقك يكبر مع كلّ مستوى", "Ton compagnon grandit à chaque niveau : 🥚 🐣 🐥 🦉 … 🦄", "Je maatje groeit bij elk niveau: 🥚 🐣 🐥 🦉 … 🦄", "Your buddy grows with each level: 🥚 🐣 🐥 🦉 … 🦄", "Tu compañero crece en cada nivel: 🥚 🐣 🐥 🦉 … 🦄") },
     { sel: ".gb-main", ...T("اجمع النجوم ⭐ لترتقي", "Gagne des étoiles ⭐ pour monter de niveau.", "Verdien sterren ⭐ om een niveau hoger te gaan.", "Earn stars ⭐ to level up.", "Gana estrellas ⭐ para subir de nivel.") },
-    { sel: ".gb-goal", ...T("اجمع ٣٠ نجمة كلّ يوم لتحافظ على شعلتك 🔥", "Gagne 30 ⭐ chaque jour pour garder ta flamme 🔥 allumée.", "Verdien elke dag 30 ⭐ om je vlam 🔥 brandend te houden.", "Earn 30 ⭐ every day to keep your flame 🔥 alive.", "Gana 30 ⭐ cada día para mantener tu llama 🔥.") },
-    { sel: ".gb-challenge", ...T("تحدٍّ جديد كلّ يوم: +٢٥ ⭐", "Un nouveau défi chaque jour : +25 ⭐.", "Elke dag een nieuwe uitdaging: +25 ⭐.", "A new challenge every day: +25 ⭐.", "Un reto nuevo cada día: +25 ⭐.") },
+    { sel: ".gb-goal", ...T("اجمع 30 نجمة كلّ يوم لتحافظ على شعلتك 🔥", "Gagne 30 ⭐ chaque jour pour garder ta flamme 🔥 allumée.", "Verdien elke dag 30 ⭐ om je vlam 🔥 brandend te houden.", "Earn 30 ⭐ every day to keep your flame 🔥 alive.", "Gana 30 ⭐ cada día para mantener tu llama 🔥.") },
+    { sel: ".gb-challenge", ...T("تحدٍّ جديد كلّ يوم: +25 ⭐", "Un nouveau défi chaque jour : +25 ⭐.", "Elke dag een nieuwe uitdaging: +25 ⭐.", "A new challenge every day: +25 ⭐.", "Un reto nuevo cada día: +25 ⭐.") },
     { sel: ".gb-chips", ...T("اجمع كلّ الأوسمة 🏅", "Collectionne tous les badges 🏅.", "Verzamel alle badges 🏅.", "Collect all the badges 🏅.", "Colecciona todas las insignias 🏅.") },
   ]},
   parent: { icon: "👪", title: T("فضاء ولي الأمر", "L'espace parent", "De ouderruimte", "The parent space", "El espacio de padres"), steps: [
@@ -4819,14 +4822,14 @@ TOURS.director = { icon: "🏫", title: T("جولة المدير", "Présentatio
 // Elle démarre toute seule à la première connexion de la famille, puis reste disponible dans ❓.
 TOURS.family = { icon: "👨‍👩‍👧", title: T("كيف أبدأ مع أبنائي؟", "Bien démarrer avec vos enfants", "Goed beginnen met uw kinderen", "Getting started with your children", "Empezar bien con sus hijos"), steps: [
   { sel: null, ...T("مرحبًا بكم في حروفي!", "Bienvenue dans حروفي ! En quelques étapes, je vous montre comment préparer l'espace de vos enfants et suivre leurs progrès.", "Welkom bij حروفي! In een paar stappen laat ik zien hoe u de ruimte van uw kinderen klaarmaakt en hun voortgang volgt.", "Welcome to حروفي! In a few steps, I will show you how to set up your children's space and follow their progress.", "¡Bienvenido a حروفي! En unos pasos le muestro cómo preparar el espacio de sus hijos y seguir su progreso.") },
-  { do: saTab("sa-classes"), sel: "#sa-class-name", ...T("١. أنشئوا مجموعة", "Étape 1 : créez un groupe, par exemple « Mes enfants ». Écrivez son nom ici, puis touchez « Ajouter ».", "Stap 1: maak een groep aan, bijvoorbeeld « Mijn kinderen ». Schrijf de naam hier en tik op « Toevoegen ».", "Step 1: create a group, for example « My children ». Type its name here, then tap « Add ».", "Paso 1: cree un grupo, por ejemplo « Mis hijos ». Escriba su nombre aquí y toque « Añadir ».") },
-  { do: saTab("sa-classes"), sel: ".school-card .btn-sm-add, #sa-class-name", tap: true, ...T("٢. افتحوا قائمة المجموعة", "Étape 2 : touchez le bouton 👥 du groupe : la liste de vos enfants s'ouvre.", "Stap 2: tik op de knop 👥 van de groep: de lijst van uw kinderen gaat open.", "Step 2: tap the group's 👥 button: your children's list opens.", "Paso 2: toque el botón 👥 del grupo: se abre la lista de sus hijos.") },
+  { do: saTab("sa-classes"), sel: "#sa-class-name", ...T("1. أنشئوا مجموعة", "Étape 1 : créez un groupe, par exemple « Mes enfants ». Écrivez son nom ici, puis touchez « Ajouter ».", "Stap 1: maak een groep aan, bijvoorbeeld « Mijn kinderen ». Schrijf de naam hier en tik op « Toevoegen ».", "Step 1: create a group, for example « My children ». Type its name here, then tap « Add ».", "Paso 1: cree un grupo, por ejemplo « Mis hijos ». Escriba su nombre aquí y toque « Añadir ».") },
+  { do: saTab("sa-classes"), sel: ".school-card .btn-sm-add, #sa-class-name", tap: true, ...T("2. افتحوا قائمة المجموعة", "Étape 2 : touchez le bouton 👥 du groupe : la liste de vos enfants s'ouvre.", "Stap 2: tik op de knop 👥 van de groep: de lijst van uw kinderen gaat open.", "Step 2: tap the group's 👥 button: your children's list opens.", "Paso 2: toque el botón 👥 del grupo: se abre la lista de sus hijos.") },
   { do: () => tourTypeDemo("stu-firstname", "Yasmine"), sel: "#stu-firstname, #sa-class-name", ...T("أضيفوا كلّ طفل", "Écrivez le prénom ici, le nom à côté, puis touchez « Ajouter ». Faites-le pour chaque enfant : chacun reçoit un code élève et un code parent.", "Typ hier de voornaam, de achternaam ernaast, en tik op « Toevoegen ». Doe dat voor elk kind: elk kind krijgt een leerlingcode en een oudercode.", "Type the first name here, the last name next to it, then tap « Add ». Do this for each child: each one gets a pupil code and a parent code.", "Escriba aquí el nombre, el apellido al lado, y toque « Añadir ». Hágalo con cada hijo: cada uno recibe un código de alumno y un código de padres.") },
-  { do: () => tourTypeDemo(null), sel: "#sa-students-list table, .school-card .code-badge, #sa-class-name", ...T("٣. رموز أبنائكم", "Étape 3 : voici les codes de chaque enfant. Le code élève est pour l'enfant, le code parent pour vous. Le code du groupe se trouve en haut, sur la carte du groupe.", "Stap 3: dit zijn de codes van elk kind. De leerlingcode is voor het kind, de oudercode voor u. De groepscode staat bovenaan, op de kaart van de groep.", "Step 3: here are each child's codes. The pupil code is for the child, the parent code is for you. The group code is at the top, on the group card.", "Paso 3: aquí están los códigos de cada hijo. El código de alumno es para el niño, el de padres para usted. El código del grupo está arriba, en la tarjeta del grupo.") },
-  { do: saTab("sa-settings"), sel: ".sa-qr, #sa-school-code-display", ...T("٤. رمز العائلة ورمز QR", "Étape 4 : le code de la famille et son QR code. Sur la tablette ou le téléphone de l'enfant, scannez ce QR code : l'appli s'ouvre avec le code déjà rempli.", "Stap 4: de gezinscode en de QR-code. Scan deze QR-code met de tablet of telefoon van uw kind: de app opent met de code al ingevuld.", "Step 4: the family code and its QR code. Scan this QR code with your child's tablet or phone: the app opens with the code already filled in.", "Paso 4: el código de la familia y su código QR. Escanéelo con la tableta o el teléfono de su hijo: la app se abre con el código ya puesto.") },
-  { sel: "#btn-choose-logo", ...T("٥. صورة العائلة", "Étape 5 : ajoutez une photo de famille. Elle apparaît en grand, avec un son de surprise, quand votre enfant entre le code.", "Stap 5: voeg een gezinsfoto toe. Die verschijnt groot, met een verrassingsgeluid, wanneer uw kind de code invoert.", "Step 5: add a family photo. It appears large, with a surprise sound, when your child enters the code.", "Paso 5: añada una foto de familia. Aparece en grande, con un sonido sorpresa, cuando su hijo introduce el código.") },
-  { sel: "#btn-family-teach", ...T("٦. تمارين ومتابعة", "Étape 6 : avec ce bouton, vous jouez le rôle du professeur. Vous créez des exercices, vous écoutez les enregistrements de vos enfants et vous corrigez leurs travaux.", "Stap 6: met deze knop speelt u de rol van leerkracht. U maakt oefeningen, beluistert de opnames van uw kinderen en verbetert hun werk.", "Step 6: with this button, you play the teacher's role. You create exercises, listen to your children's recordings and correct their work.", "Paso 6: con este botón, usted hace de profesor. Crea ejercicios, escucha las grabaciones de sus hijos y corrige sus trabajos.") },
-  { do: saTab("sa-stats"), sel: "#sa-summary", ...T("٧. تابعوا التقدّم", "Étape 7 : dans les statistiques, suivez les progrès de chaque enfant : lettres, voyelles, quiz et sourates mémorisées.", "Stap 7: volg in de statistieken de voortgang van elk kind: letters, klinkers, quizzen en gememoriseerde soera's.", "Step 7: in the statistics, follow each child's progress: letters, vowels, quizzes and memorised surahs.", "Paso 7: en las estadísticas, siga el progreso de cada hijo: letras, vocales, cuestionarios y suras memorizadas.") },
+  { do: () => tourTypeDemo(null), sel: "#sa-students-list table, .school-card .code-badge, #sa-class-name", ...T("3. رموز أبنائكم", "Étape 3 : voici les codes de chaque enfant. Le code élève est pour l'enfant, le code parent pour vous. Le code du groupe se trouve en haut, sur la carte du groupe.", "Stap 3: dit zijn de codes van elk kind. De leerlingcode is voor het kind, de oudercode voor u. De groepscode staat bovenaan, op de kaart van de groep.", "Step 3: here are each child's codes. The pupil code is for the child, the parent code is for you. The group code is at the top, on the group card.", "Paso 3: aquí están los códigos de cada hijo. El código de alumno es para el niño, el de padres para usted. El código del grupo está arriba, en la tarjeta del grupo.") },
+  { do: saTab("sa-settings"), sel: ".sa-qr, #sa-school-code-display", ...T("4. رمز العائلة ورمز QR", "Étape 4 : le code de la famille et son QR code. Sur la tablette ou le téléphone de l'enfant, scannez ce QR code : l'appli s'ouvre avec le code déjà rempli.", "Stap 4: de gezinscode en de QR-code. Scan deze QR-code met de tablet of telefoon van uw kind: de app opent met de code al ingevuld.", "Step 4: the family code and its QR code. Scan this QR code with your child's tablet or phone: the app opens with the code already filled in.", "Paso 4: el código de la familia y su código QR. Escanéelo con la tableta o el teléfono de su hijo: la app se abre con el código ya puesto.") },
+  { sel: "#btn-choose-logo", ...T("5. صورة العائلة", "Étape 5 : ajoutez une photo de famille. Elle apparaît en grand, avec un son de surprise, quand votre enfant entre le code.", "Stap 5: voeg een gezinsfoto toe. Die verschijnt groot, met een verrassingsgeluid, wanneer uw kind de code invoert.", "Step 5: add a family photo. It appears large, with a surprise sound, when your child enters the code.", "Paso 5: añada una foto de familia. Aparece en grande, con un sonido sorpresa, cuando su hijo introduce el código.") },
+  { sel: "#btn-family-teach", ...T("6. تمارين ومتابعة", "Étape 6 : avec ce bouton, vous jouez le rôle du professeur. Vous créez des exercices, vous écoutez les enregistrements de vos enfants et vous corrigez leurs travaux.", "Stap 6: met deze knop speelt u de rol van leerkracht. U maakt oefeningen, beluistert de opnames van uw kinderen en verbetert hun werk.", "Step 6: with this button, you play the teacher's role. You create exercises, listen to your children's recordings and correct their work.", "Paso 6: con este botón, usted hace de profesor. Crea ejercicios, escucha las grabaciones de sus hijos y corrige sus trabajos.") },
+  { do: saTab("sa-stats"), sel: "#sa-summary", ...T("7. تابعوا التقدّم", "Étape 7 : dans les statistiques, suivez les progrès de chaque enfant : lettres, voyelles, quiz et sourates mémorisées.", "Stap 7: volg in de statistieken de voortgang van elk kind: letters, klinkers, quizzen en gememoriseerde soera's.", "Step 7: in the statistics, follow each child's progress: letters, vowels, quizzes and memorised surahs.", "Paso 7: en las estadísticas, siga el progreso de cada hijo: letras, vocales, cuestionarios y suras memorizadas.") },
   { sel: null, ...T("نصيحة: ضعوا حروفي على الشاشة", "Conseil : sur le téléphone ou la tablette de l'enfant, ouvrez le menu du navigateur et choisissez « Ajouter à l'écran d'accueil ». L'icône حروفي s'y installe comme une application.", "Tip: open op de telefoon of tablet van uw kind het menu van de browser en kies « Toevoegen aan startscherm ». Het icoon حروفي komt er als een app.", "Tip: on your child's phone or tablet, open the browser menu and choose « Add to Home screen ». The حروفي icon appears like an app.", "Consejo: en el teléfono o la tableta de su hijo, abra el menú del navegador y elija « Añadir a pantalla de inicio ». El icono حروفي aparece como una aplicación.") },
   { do: saTab("sa-classes"), sel: null, ...T("زرّ ❓ في كلّ وقت", "À tout moment, le bouton ❓ vous aide et vous permet de revoir cette visite. Quinze minutes par jour suffisent : bon apprentissage !", "De knop ❓ helpt u op elk moment en laat u deze rondleiding opnieuw bekijken. Vijftien minuten per dag volstaan: veel leerplezier!", "At any time, the ❓ button helps you and lets you replay this tour. Fifteen minutes a day is enough: happy learning!", "En cualquier momento, el botón ❓ le ayuda y le permite volver a ver esta visita. Quince minutos al día bastan: ¡buen aprendizaje!") },
 ]};
@@ -5153,7 +5156,7 @@ const WL = {
     classHint:    ["يعطي المعلّم رمز القسم، مثل CLS-AB12C", "Le professeur donne le code de classe, par exemple CLS-AB12C", "De leerkracht geeft de klascode, bijvoorbeeld CLS-AB12C", "The teacher gives the class code, for example CLS-AB12C", "El profesor da el código de clase, por ejemplo CLS-AB12C"],
     meStudent:    ["اسمك ورمزك الشخصي", "Ton prénom et ton code personnel", "Je voornaam en je persoonlijke code", "Your first name and your personal code", "Tu nombre y tu código personal"],
     meParent:     ["اسم طفلك ورمز وليّ الأمر", "Le prénom de votre enfant et le code parent", "De voornaam van uw kind en de oudercode", "Your child's first name and the parent code", "El nombre de su hijo/a y el código de padres"],
-    pinHintStudent: ["رمز من ٤ أرقام يعطيه لك المعلّم", "Un code de 4 chiffres donné par ton professeur", "Een code van 4 cijfers van je leerkracht", "A 4-digit code from your teacher", "Un código de 4 cifras que te da tu profesor"],
+    pinHintStudent: ["رمز من 4 أرقام يعطيه لك المعلّم", "Un code de 4 chiffres donné par ton professeur", "Een code van 4 cijfers van je leerkracht", "A 4-digit code from your teacher", "Un código de 4 cifras que te da tu profesor"],
     pinHintParent:  ["رمز وليّ الأمر يختلف عن رمز التلميذ", "Le code parent est différent du code de l'élève", "De oudercode verschilt van de code van de leerling", "The parent code is different from the pupil's code", "El código de padres es distinto del código del alumno"],
     next:         ["التالي", "Continuer", "Verder", "Continue", "Continuar"],
     demo:         ["عرض تجريبي", "Voir une démo", "Een demo bekijken", "See a demo", "Ver una demo"],
@@ -5358,7 +5361,7 @@ const HELP_NEWS = [
         HL("👓", "كتابة أكبر وأوضح في المساعد", "Des textes plus grands et plus lisibles dans l'assistant", "Grotere en beter leesbare tekst in de assistent", "Larger, more readable text in the assistant", "Textos más grandes y legibles en el asistente") ] },
     { date: "2026-10-09", items: [
         HL("🧭", "مساعد دائم في كلّ الشاشات", "Un assistant permanent sur tous les écrans (bouton ❓)", "Een vaste assistent op elk scherm (knop ❓)", "A permanent assistant on every screen (❓ button)", "Un asistente permanente en todas las pantallas (botón ❓)"),
-        HL("🌙", "شاشة ترحيب جديدة وتسجيل دخول في ٣ خطوات", "Nouvel écran d'accueil, connexion en 3 étapes et profils mémorisés", "Nieuw onthaalscherm, aanmelden in 3 stappen en onthouden profielen", "New welcome screen, 3-step sign-in and remembered profiles", "Nueva pantalla de inicio, acceso en 3 pasos y perfiles recordados") ] },
+        HL("🌙", "شاشة ترحيب جديدة وتسجيل دخول في 3 خطوات", "Nouvel écran d'accueil, connexion en 3 étapes et profils mémorisés", "Nieuw onthaalscherm, aanmelden in 3 stappen en onthouden profielen", "New welcome screen, 3-step sign-in and remembered profiles", "Nueva pantalla de inicio, acceso en 3 pasos y perfiles recordados") ] },
     { date: "2026-10-07", items: [
         HL("🎬", "جولات متحرّكة تشرح التطبيق", "Visites animées qui expliquent l'appli", "Geanimeerde rondleidingen door de app", "Animated tours of the app", "Visitas animadas de la app"),
         HL("📖", "ترجمة القرآن بالإنجليزية والإسبانية", "Traductions anglaise et espagnole du Coran", "Engelse en Spaanse vertaling van de Koran", "English and Spanish Quran translations", "Traducciones inglesa y española del Corán"),
@@ -5373,7 +5376,7 @@ const HELP_NEWS = [
 
 // Routine de base par rôle. seq:true = étapes dans l'ordre (numérotées), sinon simple liste
 const HELP_ROUTINE = {
-    student: { seq: true, title: HL("⏱️", "حصّتي اليومية (١٥ دقيقة)", "Ma séance du jour (15 min)", "Mijn sessie van vandaag (15 min)", "My daily session (15 min)", "Mi sesión del día (15 min)"), steps: [
+    student: { seq: true, title: HL("⏱️", "حصّتي اليومية (15 دقيقة)", "Ma séance du jour (15 min)", "Mijn sessie van vandaag (15 min)", "My daily session (15 min)", "Mi sesión del día (15 min)"), steps: [
         { k: ["letter"],    go: "learn",   ...HL("📖", "اكتشف حرفًا أو راجعه", "Découvre ou revois une lettre", "Ontdek of herhaal een letter", "Discover or review a letter", "Descubre o repasa una letra") },
         { k: ["hk"],        go: "harakat", ...HL("🔤", "أضف الحركات وردّد", "Ajoute les voyelles et répète", "Voeg de klinkers toe en zeg ze na", "Add the vowels and repeat", "Añade las vocales y repite") },
         { k: ["compare"],   go: "harakat", ...HL("🎤", "سجّل صوتك وقارن", "Enregistre-toi et compare", "Neem jezelf op en vergelijk", "Record yourself and compare", "Grábate y compara") },
@@ -5381,7 +5384,7 @@ const HELP_ROUTINE = {
         { k: ["quizDone"],  go: "quiz",    ...HL("🎯", "أنجز اختبارًا", "Fais un quiz", "Maak een quiz", "Do a quiz", "Haz un cuestionario") },
         { k: ["tab:quran"], go: "quran",   ...HL("🕌", "راجع آية من القرآن", "Révise un verset du Coran", "Herhaal een vers uit de Koran", "Review a Quran verse", "Repasa un versículo del Corán") } ] },
     parent: { seq: false, title: HL("🗓️", "ما يفيد طفلك كلّ أسبوع", "Ce qui aide votre enfant chaque semaine", "Wat uw kind elke week helpt", "What helps your child each week", "Lo que ayuda a su hijo/a cada semana"), steps: [
-        HL("🔥", "تأكّد أنّه يتدرّب ١٥ دقيقة كلّ يوم", "Vérifiez qu'il s'entraîne 15 minutes chaque jour (la flamme 🔥)", "Kijk of het elke dag 15 minuten oefent (de vlam 🔥)", "Check they practise 15 minutes a day (the flame 🔥)", "Compruebe que practica 15 minutos al día (la llama 🔥)"),
+        HL("🔥", "تأكّد أنّه يتدرّب 15 دقيقة كلّ يوم", "Vérifiez qu'il s'entraîne 15 minutes chaque jour (la flamme 🔥)", "Kijk of het elke dag 15 minuten oefent (de vlam 🔥)", "Check they practise 15 minutes a day (the flame 🔥)", "Compruebe que practica 15 minutos al día (la llama 🔥)"),
         HL("🎙️", "استمع إلى تسجيلاته وأرسل الجيّد منها إلى المعلّم", "Écoutez ses enregistrements et transmettez les meilleurs au professeur", "Beluister de opnames en stuur de beste door naar de leerkracht", "Listen to the recordings and send the best to the teacher", "Escuche las grabaciones y envíe las mejores al profesor"),
         HL("✉️", "اقرأ رسائل المدرسة وإعلاناتها", "Lisez les messages et annonces de l'école", "Lees de berichten en aankondigingen van de school", "Read the school's messages and announcements", "Lea los mensajes y anuncios de la escuela"),
         HL("💡", "ساعده على مراجعة نقطة ضعفه", "Aidez-le à réviser son point faible indiqué ici", "Help het zijn zwakke punt te herhalen", "Help them review their weak point", "Ayúdele a repasar su punto débil"),
@@ -5415,7 +5418,7 @@ const HELP_ROUTINE = {
 const HELP_HERE = {
     "login":           HL("🌙", "اختر «تلميذ» أو «وليّ أمر» ثم اتبع الخطوات الثلاث", "Choisis « Élève » ou « Parent », puis suis les 3 étapes", "Kies « Leerling » of « Ouder » en volg de 3 stappen", "Choose « Pupil » or « Parent », then follow the 3 steps", "Elige « Alumno » o « Padre » y sigue los 3 pasos"),
     "learn":           HL("📖", "اضغط على حرف لتسمعه وتشاهد أشكاله، ثم اضغط «فهمت!»", "Touche une lettre pour l'écouter et voir ses formes, puis « J'ai compris ! »", "Tik op een letter om ze te horen en haar vormen te zien, daarna « Begrepen! »", "Tap a letter to hear it and see its shapes, then « Got it! »", "Toca una letra para oírla y ver sus formas, luego « ¡Entendido! »"),
-    "letter":          HL("🔤", "استمع، اقلب البطاقة، ثم اضغط «فهمت!» لتربح ١٠ نجوم", "Écoute, retourne la carte, puis « J'ai compris ! » pour gagner 10 ⭐", "Luister, draai de kaart om en tik « Begrepen! » voor 10 ⭐", "Listen, flip the card, then « Got it! » to earn 10 ⭐", "Escucha, gira la tarjeta y pulsa « ¡Entendido! » para ganar 10 ⭐"),
+    "letter":          HL("🔤", "استمع، اقلب البطاقة، ثم اضغط «فهمت!» لتربح 10 نجوم", "Écoute, retourne la carte, puis « J'ai compris ! » pour gagner 10 ⭐", "Luister, draai de kaart om en tik « Begrepen! » voor 10 ⭐", "Listen, flip the card, then « Got it! » to earn 10 ⭐", "Escucha, gira la tarjeta y pulsa « ¡Entendido! » para ganar 10 ⭐"),
     "harakat":         HL("🔤", "اختر حرفًا، المس الحركات، سجّل صوتك وكوّن كلمات", "Choisis une lettre, touche les voyelles, enregistre-toi et compose des mots", "Kies een letter, tik op de klinkers, neem jezelf op en maak woorden", "Pick a letter, tap the vowels, record yourself and build words", "Elige una letra, toca las vocales, grábate y forma palabras"),
     "quiz":            HL("🎯", "ابدأ بالمستوى ⭐ ثم ارتقِ", "Commence par le niveau ⭐, puis monte", "Begin met niveau ⭐ en ga dan hoger", "Start with level ⭐, then move up", "Empieza por el nivel ⭐ y luego sube"),
     "trace":           HL("✏️", "اختر حرفًا واتبع الخطّ بإصبعك", "Choisis une lettre et suis le trait avec ton doigt", "Kies een letter en volg de lijn met je vinger", "Pick a letter and follow the line with your finger", "Elige una letra y sigue la línea con el dedo"),
@@ -6292,10 +6295,10 @@ function renderHarakatSeries() {
     const cBase = harakatBase(lettres[s.composeLetter]);
     const composeHtml = compose ? `
         <p class="hk-s-hint">${bi("اختر حرفًا ثمّ اضغط على حركة لإضافة المقطع", "composeHint")}</p>
-        <div class="hk-s-label">${bi("١. اختر الحرف", "composeLetter")}</div>
+        <div class="hk-s-label">${bi("1. اختر الحرف", "composeLetter")}</div>
         <div class="hk-s-letters">${lettres.map((it, i) =>
             chip(harakatBase(it), i === s.composeLetter, `hkSeriesSet('composeLetter',${i})`, "hk-chip-letter")).join("")}</div>
-        <div class="hk-s-label">${bi("٢. اضغط على الحركة للإضافة", "composeVowel")}</div>
+        <div class="hk-s-label">${bi("2. اضغط على الحركة للإضافة", "composeVowel")}</div>
         <div class="hk-s-row">${HK_SERIES_KEYS.filter(k => cBase !== "ا" || ["fatha", "kasra", "damma", "mad_alif", "mad_waw", "mad_ya"].includes(k)).map(k => {
             const h = HARAKAT_LIST.find(x => x.key === k);
             return `<button class="hk-chip hk-chip-move hk-chip-add" onclick="hkSeriesSet('add','${k}')"><span class="hk-chip-ar">${harakatBuild(cBase, h, "isolated")}</span></button>`;
@@ -9748,7 +9751,7 @@ const WORD_GROUPS3 = [
     { g:"body", e:"🧍", ar:"الجسم",   tr:{ fr:"Le corps", nl:"Het lichaam", en:"The body", es:"El cuerpo" } },
     { g:"food", e:"🍎", ar:"الطعام",  tr:{ fr:"Les aliments", nl:"Het eten", en:"Food", es:"La comida" } },
 ];
-const wList = (m = W.mod) => m === 3 ? WORDS3 : m === 2 ? WORDS2 : WORDS1;
+const wList = (m = W.mod) => m === 4 ? SENTS4 : m === 3 ? WORDS3 : m === 2 ? WORDS2 : WORDS1;
 const wordById = id => WORDS1.find(w => w.id === id) || WORDS2.find(w => w.id === id) || WORDS3.find(w => w.id === id);
 // Le mot avec la règle mise en couleur : ل muet en gris (solaire), ل prononcé en vert (lunaire), ة ء ى en orange
 function wordRuleHtml(w) {
@@ -9789,13 +9792,14 @@ function wordsStop() { W.timers.forEach(clearTimeout); W.timers = []; if (W.audi
 function wordPlay(id) {
     if (W.audio) { try { W.audio.pause(); } catch (e) {} }
     const a = new Audio(`sons/mots/${id}.mp3`); W.audio = a;
+    a.onerror = () => { const w = wordById(id); if (w) trySpeechSynthesis(w.ar); };
     try { window.boostPlayer?.(a); } catch (e) {}
     a.play().catch(() => {});
     gameEvent("listen");
 }
 window.wordPlay = wordPlay;
 async function wordsLoad() {
-    try { const d = await getStudentData(currentUser); W.prog = Object.assign({ learned: [], best: 0, best2: 0, themes: {} }, d.words || {}); W.prog.themes = W.prog.themes || {}; }
+    try { const d = await getStudentData(currentUser); W.prog = Object.assign({ learned: [], best: 0, best2: 0, best4: 0, themes: {} }, d.words || {}); W.prog.themes = W.prog.themes || {}; }
     catch (e) { W.prog = { learned: [], best: 0 }; }
 }
 async function wordsSave() {
@@ -9811,16 +9815,17 @@ async function wordsHome() {
     await wordsLoad();
     const L = wList(), n = W.prog.learned.filter(id => L.some(w => w.id === id)).length;
     const tabs = "";
+    if (W.mod === 4) return sentHome(el);
     if (W.mod === 3) {
         const th = W.prog.themes || {}, okN = WORD_GROUPS3.filter(g => (th[g.g] || 0) >= 8).length;
         el.innerHTML = `
-        <div class="games-head"><h2>🎨 ${biH("مفردات حسب المواضيع", "w3Title")}</h2><p>${biH("٧ مواضيع، ١٠ كلمات في كلّ موضوع", "w3Sub")}</p></div>
+        <div class="games-head"><h2>🎨 ${biH("مفردات حسب المواضيع", "w3Title")}</h2><p>${biH("7 مواضيع، 10 كلمات في كلّ موضوع", "w3Sub")}</p></div>
         <div class="w-prog"><div class="w-prog-bar"><span style="width:${Math.round(n / L.length * 100)}%"></span></div><b dir="ltr">${n} / ${L.length}</b></div>
         <div class="games-list">
             <div class="game-card w-c1"><div class="gc-art">📖<span>أُمٌّ</span></div><h3>${biH("تعلّم الكلمات", "wLearn")}</h3><p>${biH("كلمة، صورة وصوت", "w3LearnS")}</p><button class="gc-play" onclick="wordsGrid()">▶</button></div>
             <div class="game-card w-c2"><div class="gc-art">🍎<span>؟</span></div><h3>${biH("الصورة والكلمة", "wPic")}</h3><p>${biH("انظر إلى الصورة واختر الكلمة", "wPicS")}</p><button class="gc-play" onclick="wordsThemePick('pic')">▶</button></div>
             <div class="game-card w-c3"><div class="gc-art">👂<span>؟</span></div><h3>${biH("أيّ كلمة تسمع؟", "wHear")}</h3><p>${biH("استمع واختر الكلمة الصحيحة", "wHearS")}</p><button class="gc-play" onclick="wordsThemePick('hear')">▶</button></div>
-            <div class="game-card w-c4"><div class="gc-art">🏅<span dir="ltr">${okN}/7</span></div><h3>${biH("اختبار كلّ موضوع", "w3Test")}</h3><p>${biH("٨ من ١٠ لكلّ موضوع", "w3TestS")}</p><button class="gc-play" onclick="wordsThemePick('test')">▶</button></div>
+            <div class="game-card w-c4"><div class="gc-art">🏅<span dir="ltr">${okN}/7</span></div><h3>${biH("اختبار كلّ موضوع", "w3Test")}</h3><p>${biH("8 من 10 لكلّ موضوع", "w3TestS")}</p><button class="gc-play" onclick="wordsThemePick('test')">▶</button></div>
         </div>`;
         return;
     }
@@ -9832,7 +9837,7 @@ async function wordsHome() {
             <div class="game-card w-c1"><div class="gc-art">📖<span>الشَّمْسُ</span></div><h3>${biH("تعلّم الكلمات", "wLearn")}</h3><p>${biH("اكتشف القاعدة في كلّ كلمة", "w2LearnS")}</p><button class="gc-play" onclick="wordsGrid()">▶</button></div>
             <div class="game-card w-c2"><div class="gc-art">☀️<span>؟</span>🌙</div><h3>${biH("شمسية أم قمرية؟", "wSort")}</h3><p>${biH("استمع: هل تسمع اللام؟", "wSortS")}</p><button class="gc-play" onclick="wordsSortStart(false)">▶</button></div>
             <div class="game-card w-c3"><div class="gc-art">👂<span>؟</span></div><h3>${biH("أيّ كلمة تسمع؟", "wHear")}</h3><p>${biH("استمع واختر الكلمة الصحيحة", "wHearS")}</p><button class="gc-play" onclick="wordsHearStart(false)">▶</button></div>
-            <div class="game-card w-c4"><div class="gc-art">🏅<span dir="ltr">${W.prog.best2 || 0}/10</span></div><h3>${biH("الاختبار الصغير", "wTest")}</h3><p>${biH("٨ من ١٠ = وسام الشمس والقمر", "w2TestS")}</p><button class="gc-play" onclick="wordsSortStart(true)">▶</button></div>
+            <div class="game-card w-c4"><div class="gc-art">🏅<span dir="ltr">${W.prog.best2 || 0}/10</span></div><h3>${biH("الاختبار الصغير", "wTest")}</h3><p>${biH("8 من 10 = وسام الشمس والقمر", "w2TestS")}</p><button class="gc-play" onclick="wordsSortStart(true)">▶</button></div>
         </div>`;
         return;
     }
@@ -9843,7 +9848,7 @@ async function wordsHome() {
             <div class="game-card w-c1"><div class="gc-art">📖<span>بَاب</span></div><h3>${biH("تعلّم الكلمات", "wLearn")}</h3><p>${biH("شاهد الحروف تتجمّع واستمع", "wLearnS")}</p><button class="gc-play" onclick="wordsGrid()">▶</button></div>
             <div class="game-card w-c2"><div class="gc-art">🧱<span>بـ ا ب</span></div><h3>${biH("ركّب الكلمة", "wBuild")}</h3><p>${biH("ضع الحروف في مكانها", "wBuildS")}</p><button class="gc-play" onclick="wordsBuildStart()">▶</button></div>
             <div class="game-card w-c3"><div class="gc-art">👂<span>؟</span></div><h3>${biH("أيّ كلمة تسمع؟", "wHear")}</h3><p>${biH("استمع واختر الكلمة الصحيحة", "wHearS")}</p><button class="gc-play" onclick="wordsHearStart(false)">▶</button></div>
-            <div class="game-card w-c4"><div class="gc-art">🏅<span dir="ltr">${W.prog.best}/10</span></div><h3>${biH("الاختبار الصغير", "wTest")}</h3><p>${biH("٨ من ١٠ = وسام قارئ الكلمات", "wTestS")}</p><button class="gc-play" onclick="wordsHearStart(true)">▶</button></div>
+            <div class="game-card w-c4"><div class="gc-art">🏅<span dir="ltr">${W.prog.best}/10</span></div><h3>${biH("الاختبار الصغير", "wTest")}</h3><p>${biH("8 من 10 = وسام قارئ الكلمات", "wTestS")}</p><button class="gc-play" onclick="wordsHearStart(true)">▶</button></div>
         </div>`;
 }
 window.wordsHome = wordsHome;
@@ -10045,6 +10050,9 @@ async function wordsEnd(title, score, total) {
         if (score > (W.prog.themes[q.theme] || 0)) { W.prog.themes[q.theme] = score; await wordsSave(); }
         const all = WORD_GROUPS3.every(g => (W.prog.themes[g.g] || 0) >= 8);
         gameEvent("themeTest", { pass, all });
+    } else if (q.test && q.mode === "order") {
+        if (score > (W.prog.best4 || 0)) { W.prog.best4 = score; await wordsSave(); }
+        gameEvent("sentTest", { pass });
     } else if (q.test && q.mode === "sort") {
         if (score > (W.prog.best2 || 0)) { W.prog.best2 = score; await wordsSave(); }
         gameEvent("alTest", { pass });
@@ -10057,13 +10065,225 @@ async function wordsEnd(title, score, total) {
         <div class="ge-emoji">${pass ? "🏅" : score >= total * .7 ? "🌟" : "💪"}</div>
         <h2>${title}</h2>
         <p class="ge-score" dir="ltr">${score} / ${total}</p>
-        ${q.test ? `<p class="ge-cap">${pass ? (q.mode === "pic" ? biH("نجحت في هذا الموضوع!", "w3Pass") : q.mode === "sort" ? biH("نجحت! تعرف الشمسية والقمرية", "w2Pass") : biH("نجحت! أنت قارئ كلمات", "wPass")) : biH("تحتاج ٨ من ١٠ — حاول مرّة أخرى", "wRetry")}</p>` : ""}
+        ${q.test ? `<p class="ge-cap">${pass ? (q.mode === "order" ? biH("نجحت! أنت تقرأ الجمل", "s4Pass") : q.mode === "pic" ? biH("نجحت في هذا الموضوع!", "w3Pass") : q.mode === "sort" ? biH("نجحت! تعرف الشمسية والقمرية", "w2Pass") : biH("نجحت! أنت قارئ كلمات", "wPass")) : biH("تحتاج 8 من 10 — حاول مرّة أخرى", "wRetry")}</p>` : ""}
         <div class="ge-btns">
-            <button class="gc-play" onclick="${q.theme ? `wordsThemeGo('${q.mode === "pic" ? (q.test ? "test" : "pic") : "hear"}','${q.theme}')` : q.mode === "sort" ? `wordsSortStart(${!!q.test})` : q.test ? "wordsHearStart(true)" : q.mode === "build" ? "wordsBuildStart()" : "wordsHearStart(false)"}">🔁 ${biH("مرّة أخرى", "gAgain")}</button>
+            <button class="gc-play" onclick="${q.mode === "order" ? `sentOrderStart(${!!q.test})` : q.mode === "spic" ? "sentPicStart()" : q.theme ? `wordsThemeGo('${q.mode === "pic" ? (q.test ? "test" : "pic") : "hear"}','${q.theme}')` : q.mode === "sort" ? `wordsSortStart(${!!q.test})` : q.test ? "wordsHearStart(true)" : q.mode === "build" ? "wordsBuildStart()" : "wordsHearStart(false)"}">🔁 ${biH("مرّة أخرى", "gAgain")}</button>
             <button class="gc-play gc-hard" onclick="wordsHome()">🏠</button>
         </div></div>`;
     if (pass || score === total) gameConfetti?.();
 }
+
+// ============================================================
+//  💬 NIVEAU 2 · MODULE 4 — LES PETITES PHRASES
+//  30 phrases (sons/phrases/p01.mp3 … p30.mp3) en 3 groupes :
+//  A هذا / هذه + nom · B nom + adjectif · C phrases de 3 à 5 mots
+//  Activités : apprendre (les mots arrivent un par un), remettre dans l'ordre,
+//  choisir l'image, petit test (les 10 phrases du groupe C, 8 bien remises en ordre = badge 💬)
+// ============================================================
+const SENTS4 = [
+    ["p01","هَذَا بَابٌ","🚪","A",{fr:"Ceci est une porte",nl:"Dit is een deur",en:"This is a door",es:"Esto es una puerta"}],
+    ["p02","هَذَا قَلَمٌ","✏️","A",{fr:"Ceci est un stylo",nl:"Dit is een pen",en:"This is a pen",es:"Esto es un bolígrafo"}],
+    ["p03","هَذَا كِتَابٌ","📕","A",{fr:"Ceci est un livre",nl:"Dit is een boek",en:"This is a book",es:"Esto es un libro"}],
+    ["p04","هَذَا أَسَدٌ","🦁","A",{fr:"Ceci est un lion",nl:"Dit is een leeuw",en:"This is a lion",es:"Esto es un león"}],
+    ["p05","هَذَا بَيْتٌ","🏠","A",{fr:"Ceci est une maison",nl:"Dit is een huis",en:"This is a house",es:"Esto es una casa"}],
+    ["p06","هَذِهِ شَجَرَةٌ","🌳","A",{fr:"Ceci est un arbre",nl:"Dit is een boom",en:"This is a tree",es:"Esto es un árbol"}],
+    ["p07","هَذِهِ وَرْدَةٌ","🌹","A",{fr:"Ceci est une rose",nl:"Dit is een roos",en:"This is a rose",es:"Esto es una rosa"}],
+    ["p08","هَذِهِ بَقَرَةٌ","🐄","A",{fr:"Ceci est une vache",nl:"Dit is een koe",en:"This is a cow",es:"Esto es una vaca"}],
+    ["p09","هَذِهِ مَدْرَسَةٌ","🏫","A",{fr:"Ceci est une école",nl:"Dit is een school",en:"This is a school",es:"Esto es una escuela"}],
+    ["p10","هَذِهِ تُفَّاحَةٌ","🍎","A",{fr:"Ceci est une pomme",nl:"Dit is een appel",en:"This is an apple",es:"Esto es una manzana"}],
+    ["p11","بَيْتٌ كَبِيرٌ","🏡","B",{fr:"Une grande maison",nl:"Een groot huis",en:"A big house",es:"Una casa grande"}],
+    ["p12","قَلَمٌ صَغِيرٌ","🖍️","B",{fr:"Un petit stylo",nl:"Een kleine pen",en:"A small pen",es:"Un bolígrafo pequeño"}],
+    ["p13","وَلَدٌ طَوِيلٌ","👦","B",{fr:"Un grand garçon",nl:"Een lange jongen",en:"A tall boy",es:"Un niño alto"}],
+    ["p14","بِنْتٌ صَغِيرَةٌ","👧","B",{fr:"Une petite fille",nl:"Een klein meisje",en:"A little girl",es:"Una niña pequeña"}],
+    ["p15","شَجَرَةٌ كَبِيرَةٌ","🌲","B",{fr:"Un grand arbre",nl:"Een grote boom",en:"A big tree",es:"Un árbol grande"}],
+    ["p16","قَمَرٌ جَمِيلٌ","🌕","B",{fr:"Une belle lune",nl:"Een mooie maan",en:"A beautiful moon",es:"Una luna bonita"}],
+    ["p17","وَرْدَةٌ حَمْرَاءُ","🥀","B",{fr:"Une rose rouge",nl:"Een rode roos",en:"A red rose",es:"Una rosa roja"}],
+    ["p18","تُفَّاحَةٌ خَضْرَاءُ","🍏","B",{fr:"Une pomme verte",nl:"Een groene appel",en:"A green apple",es:"Una manzana verde"}],
+    ["p19","سَمَكَةٌ صَغِيرَةٌ","🐟","B",{fr:"Un petit poisson",nl:"Een klein visje",en:"A little fish",es:"Un pez pequeño"}],
+    ["p20","فِيلٌ كَبِيرٌ","🐘","B",{fr:"Un grand éléphant",nl:"Een grote olifant",en:"A big elephant",es:"Un elefante grande"}],
+    ["p21","هَذَا بَيْتٌ كَبِيرٌ","🏘️","C",{fr:"Ceci est une grande maison",nl:"Dit is een groot huis",en:"This is a big house",es:"Esta es una casa grande"}],
+    ["p22","هَذِهِ وَرْدَةٌ جَمِيلَةٌ","💐","C",{fr:"Ceci est une belle rose",nl:"Dit is een mooie roos",en:"This is a beautiful rose",es:"Esta es una rosa bonita"}],
+    ["p23","الشَّمْسُ كَبِيرَةٌ","☀️","C",{fr:"Le soleil est grand",nl:"De zon is groot",en:"The sun is big",es:"El sol es grande"}],
+    ["p24","الْقَمَرُ جَمِيلٌ","🌙","C",{fr:"La lune est belle",nl:"De maan is mooi",en:"The moon is beautiful",es:"La luna es bonita"}],
+    ["p25","الْوَلَدُ فِي الْبَيْتِ","👦🏠","C",{fr:"Le garçon est dans la maison",nl:"De jongen is in het huis",en:"The boy is in the house",es:"El niño está en la casa"}],
+    ["p26","الْكِتَابُ عَلَى الطَّاوِلَةِ","📚","C",{fr:"Le livre est sur la table",nl:"Het boek ligt op de tafel",en:"The book is on the table",es:"El libro está sobre la mesa"}],
+    ["p27","الْقِطُّ تَحْتَ الْكُرْسِيِّ","🐈🪑","C",{fr:"Le chat est sous la chaise",nl:"De kat is onder de stoel",en:"The cat is under the chair",es:"El gato está debajo de la silla"}],
+    ["p28","أُمِّي فِي الْمَطْبَخِ","👩‍🍳","C",{fr:"Ma mère est dans la cuisine",nl:"Mijn moeder is in de keuken",en:"My mother is in the kitchen",es:"Mi madre está en la cocina"}],
+    ["p29","أَنَا أُحِبُّ أُمِّي وَأَبِي","❤️","C",{fr:"J'aime ma mère et mon père",nl:"Ik hou van mijn moeder en mijn vader",en:"I love my mother and my father",es:"Quiero a mi madre y a mi padre"}],
+    ["p30","أَنَا أَشْرَبُ الْحَلِيبَ فِي الصَّبَاحِ","🥛","C",{fr:"Je bois du lait le matin",nl:"Ik drink 's ochtends melk",en:"I drink milk in the morning",es:"Bebo leche por la mañana"}],
+].map(([id, ar, e, grp, tr]) => ({ id, ar, e, grp, tr, mod: 4 }));
+const SENT_GROUPS4 = [
+    { g:"A", e:"👉", ar:"هَذَا / هَذِهِ", tr:{ fr:"Ceci est… (هذا / هذه)", nl:"Dit is… (هذا / هذه)", en:"This is… (هذا / هذه)", es:"Esto es… (هذا / هذه)" } },
+    { g:"B", e:"🎨", ar:"الاسم والصفة", tr:{ fr:"Le nom et son adjectif", nl:"Het naamwoord en zijn bijvoeglijk naamwoord", en:"The noun and its adjective", es:"El nombre y su adjetivo" } },
+    { g:"C", e:"💬", ar:"جمل قصيرة", tr:{ fr:"Petites phrases", nl:"Korte zinnen", en:"Short sentences", es:"Frases cortas" } },
+];
+const sentById = id => SENTS4.find(s => s.id === id);
+const sentWords = s => s.ar.split(" ");
+// Le son de la phrase ; s'il n'est pas encore enregistré, la voix arabe de l'appareil la lit
+function sentPlay(id) {
+    if (W.audio) { try { W.audio.pause(); } catch (e) {} }
+    const s = sentById(id); if (!s) return;
+    const a = new Audio(`sons/phrases/${id}.mp3`); W.audio = a;
+    a.onerror = () => trySpeechSynthesis(s.ar);
+    try { window.boostPlayer?.(a); } catch (e) {}
+    a.play().catch(() => {});
+    gameEvent("listen");
+}
+window.sentPlay = sentPlay;
+
+function sentHome(el) {
+    const n = W.prog.learned.filter(id => sentById(id)).length;
+    el.innerHTML = `
+    <div class="games-head"><h2>💬 ${biH("جمل قصيرة", "s4Title")}</h2><p>${biH("من الكلمات إلى الجمل", "s4Sub")}</p></div>
+    <div class="w-prog"><div class="w-prog-bar"><span style="width:${Math.round(n / SENTS4.length * 100)}%"></span></div><b dir="ltr">${n} / ${SENTS4.length}</b></div>
+    <div class="games-list">
+        <div class="game-card w-c1"><div class="gc-art">📖<span>هَذَا بَابٌ</span></div><h3>${biH("استمع ثمّ اقرأ", "s4Learn")}</h3><p>${biH("الكلمات تأتي واحدة بعد الأخرى", "s4LearnS")}</p><button class="gc-play" onclick="sentGrid()">▶</button></div>
+        <div class="game-card w-c2"><div class="gc-art">🔀<span>بَيْتٌ ... كَبِيرٌ</span></div><h3>${biH("رتّب الكلمات", "s4Order")}</h3><p>${biH("ضع الكلمات في مكانها", "s4OrderS")}</p><button class="gc-play" onclick="sentOrderStart(false)">▶</button></div>
+        <div class="game-card w-c3"><div class="gc-art">🖼️<span>؟</span></div><h3>${biH("اختر الصورة", "s4Pic")}</h3><p>${biH("اقرأ الجملة واختر الصورة", "s4PicS")}</p><button class="gc-play" onclick="sentPicStart()">▶</button></div>
+        <div class="game-card w-c4"><div class="gc-art">🏅<span dir="ltr">${W.prog.best4 || 0}/10</span></div><h3>${biH("الاختبار الصغير", "wTest")}</h3><p>${biH("8 من 10 = وسام قارئ الجمل", "s4TestS")}</p><button class="gc-play" onclick="sentOrderStart(true)">▶</button></div>
+    </div>`;
+}
+
+// --- 📖 Apprendre : la liste, puis chaque phrase ---
+window.sentGrid = () => {
+    wordsStop();
+    document.getElementById("words-root").innerHTML = wTop(`📖 ${biH("استمع ثمّ اقرأ", "s4Learn")}`) + SENT_GROUPS4.map(gr => `
+        <h3 class="w-grp"><span class="l-ar" dir="rtl">${gr.e} ${gr.ar}</span>${currentUILang ? `<span class="l-tr" dir="ltr">${gr.tr[currentUILang]}</span>` : ""}</h3>
+        <div class="s-list">${SENTS4.filter(s => s.grp === gr.g).map(s => `
+            <button class="s-tile ${W.prog.learned.includes(s.id) ? "on" : ""}" onclick="sentOpen('${s.id}')"><i>${s.e}</i><b>${s.ar}</b></button>`).join("")}</div>`).join("");
+};
+window.sentOpen = (id) => {
+    wordsStop();
+    W.mod = 4; W.idx = SENTS4.findIndex(s => s.id === id);
+    const s = SENTS4[W.idx], words = sentWords(s), learned = W.prog.learned.includes(s.id);
+    const mean = (currentUILang && s.tr[currentUILang]) || "";
+    document.getElementById("words-root").innerHTML = wTop(`${s.e}`) + `
+        <div class="w-card">
+            <div class="w-emoji big">${s.e}</div>
+            <div class="s-words">${words.map((w, i) => `<span class="s-word" id="sw-${i}" style="animation-delay:${i * .6}s">${w}</span>`).join("")}</div>
+            ${mean ? `<div class="w-mean" style="opacity:0;animation:wIn .4s ${words.length * .6 + .2}s forwards">${mean}</div>` : ""}
+            <div class="w-btns">
+                <button class="bal-listen" onclick="sentRead()">🔊 ${biH("استمع", "wListen")}</button>
+                <button class="gc-play ${learned ? "w-done" : ""}" onclick="sentLearned()">${learned ? "✅" : "✅ " + biH("قرأتها!", "wGotIt")}</button>
+            </div>
+            <div class="w-nav">
+                <button class="bal-back" onclick="sentStep(1)">➡</button>
+                <span dir="ltr">${W.idx + 1} / ${SENTS4.length}</span>
+                <button class="bal-back" onclick="sentStep(-1)">⬅</button>
+            </div>
+        </div>`;
+    W.timers.push(setTimeout(sentRead, words.length * 600 + 400));
+};
+// Écoute + chaque mot s'allume, l'un après l'autre (le doigt qui suit la lecture)
+window.sentRead = () => {
+    const s = SENTS4[W.idx]; if (!s) return;
+    W.timers.forEach(clearTimeout); W.timers = [];
+    sentPlay(s.id);
+    const words = sentWords(s), step = Math.max(450, Math.min(900, 2600 / words.length));
+    words.forEach((_, i) => W.timers.push(setTimeout(() => {
+        document.querySelectorAll(".s-word").forEach((x, k) => x.classList.toggle("on", k === i));
+    }, 250 + i * step)));
+    W.timers.push(setTimeout(() => document.querySelectorAll(".s-word").forEach(x => x.classList.remove("on")), 250 + words.length * step + 400));
+};
+window.sentStep = (d) => sentOpen(SENTS4[(W.idx + d + SENTS4.length) % SENTS4.length].id);
+window.sentLearned = async () => {
+    const s = SENTS4[W.idx];
+    if (!W.prog.learned.includes(s.id)) {
+        W.prog.learned.push(s.id);
+        gameEvent("wordLearn");
+        await wordsSave();
+        gameConfetti?.();
+    }
+    wordAfter(() => { if (W.idx < SENTS4.length - 1) sentStep(1); else sentGrid(); }, 150);
+};
+
+// --- 🔀 Remets les mots dans l'ordre (entraînement : 8 phrases ; test : les 10 phrases du groupe C) ---
+window.sentOrderStart = (test) => {
+    const list = test ? shuffle(SENTS4.filter(s => s.grp === "C")) : shuffle([...SENTS4]).slice(0, 8);
+    W.q = { mode: "order", mod: 4, test, round: 0, total: list.length, score: 0, list };
+    sentOrderRound();
+};
+function sentOrderRound() {
+    wordsStop();
+    const q = W.q;
+    if (q.round >= q.total) return wordsEnd(q.test ? `🏅 ${biH("الاختبار الصغير", "wTest")}` : `🔀 ${biH("رتّب الكلمات", "s4Order")}`, q.score, q.total);
+    const s = q.list[q.round], words = sentWords(s);
+    let tiles = words.map((w, i) => ({ w, i }));
+    do { shuffle(tiles); } while (words.length > 1 && tiles.every((t, k) => t.i === k));
+    q.cur = { s, words, pos: 0, miss: false };
+    document.getElementById("words-root").innerHTML = wTop(`${q.test ? "🏅" : "🔀"} <span dir="ltr">${q.round + 1} / ${q.total}</span>`) + `
+        <div class="w-card">
+            <div class="w-emoji big">${s.e}</div>
+            <button class="bal-listen" onclick="sentPlay('${s.id}')">🔊 ${biH("استمع", "wListen")}</button>
+            <div class="s-slots" dir="rtl">${words.map((_, i) => `<span class="s-slot" id="ss-${i}"></span>`).join("")}</div>
+            <div class="s-pool" dir="rtl">${tiles.map((t, k) => `<button class="s-pick" id="sp-${k}" data-i="${t.i}" onclick="sentPick(${k})">${t.w}</button>`).join("")}</div>
+        </div>`;
+    W.timers.push(setTimeout(() => sentPlay(s.id), 400));
+}
+window.sentPick = (k) => {
+    const q = W.q, c = q.cur, btn = document.getElementById("sp-" + k);
+    if (!btn || btn.disabled) return;
+    // Deux mots identiques dans la phrase : n'importe lequel des deux convient
+    if (btn.textContent === c.words[c.pos]) {
+        btn.disabled = true; btn.classList.add("w-used");
+        const slot = document.getElementById("ss-" + c.pos); slot.textContent = btn.textContent; slot.classList.add("on");
+        c.pos++;
+        if (c.pos === c.words.length) {
+            if (!c.miss) q.score++;
+            if (!q.test) gameEvent("wordRight");
+            gameSound("ok");
+            document.querySelector(".s-slots").classList.add("w-win");
+            W.timers.push(setTimeout(() => sentPlay(c.s.id), 200));
+            wordAfter(() => { q.round++; sentOrderRound(); }, 1900);
+        }
+    } else { c.miss = true; btn.classList.remove("wobble"); void btn.offsetWidth; btn.classList.add("wobble"); gameSound("no"); }
+};
+
+// --- 🖼️ Lis la phrase et choisis l'image (8 phrases) ---
+window.sentPicStart = () => {
+    W.q = { mode: "spic", mod: 4, test: false, round: 0, total: 8, score: 0, list: shuffle([...SENTS4]).slice(0, 8) };
+    sentPicRound();
+};
+function sentPicRound() {
+    wordsStop();
+    const q = W.q;
+    if (q.round >= q.total) return wordsEnd(`🖼️ ${biH("اختر الصورة", "s4Pic")}`, q.score, q.total);
+    const s = q.list[q.round], seen = new Set([s.e]), others = [];
+    for (const x of shuffle(SENTS4.filter(x => x.id !== s.id))) { if (!seen.has(x.e)) { seen.add(x.e); others.push(x); } if (others.length === 3) break; }
+    const opts = shuffle([s, ...others]);
+    q.cur = { s, done: false, miss: false };
+    document.getElementById("words-root").innerHTML = wTop(`🖼️ <span dir="ltr">${q.round + 1} / ${q.total}</span>`) + `
+        <div class="w-card">
+            <div class="w-word w-word-now s-big">${s.ar}</div>
+            <button class="bal-listen" onclick="sentPlay('${s.id}')">🔊 ${biH("استمع", "wListen")}</button>
+            <div class="s-pics">${opts.map(o => `<button class="s-pic" id="spc-${o.id}" onclick="sentPicAnswer('${o.id}')">${o.e}</button>`).join("")}</div>
+        </div>`;
+}
+window.sentPicAnswer = (id) => {
+    const q = W.q, c = q.cur; if (c.done) return;
+    const b = document.getElementById("spc-" + id);
+    if (id === c.s.id) {
+        c.done = true; b.classList.add("ok");
+        if (!c.miss) q.score++;
+        gameEvent("wordRight"); gameSound("ok");
+        W.timers.push(setTimeout(() => sentPlay(c.s.id), 250));
+        wordAfter(() => { q.round++; sentPicRound(); }, 1300);
+    } else { c.miss = true; b.classList.add("bad"); b.disabled = true; gameSound("no"); }
+};
+
+Object.assign(DYNAMIC_I18N, {
+    s4Title:  { fr:"Les petites phrases", nl:"Korte zinnen", en:"Short sentences", es:"Frases cortas" },
+    s4Sub:    { fr:"Des mots aux phrases", nl:"Van woorden naar zinnen", en:"From words to sentences", es:"De las palabras a las frases" },
+    s4Learn:  { fr:"Écoute, puis lis", nl:"Luister en lees dan", en:"Listen, then read", es:"Escucha y luego lee" },
+    s4LearnS: { fr:"Les mots arrivent l'un après l'autre", nl:"De woorden komen een voor een", en:"The words come one by one", es:"Las palabras llegan una a una" },
+    s4Order:  { fr:"Remets les mots dans l'ordre", nl:"Zet de woorden in de juiste volgorde", en:"Put the words in order", es:"Ordena las palabras" },
+    s4OrderS: { fr:"Mets chaque mot à sa place", nl:"Zet elk woord op zijn plaats", en:"Put each word in its place", es:"Pon cada palabra en su sitio" },
+    s4Pic:    { fr:"Choisis l'image", nl:"Kies de afbeelding", en:"Pick the picture", es:"Elige la imagen" },
+    s4PicS:   { fr:"Lis la phrase et choisis l'image", nl:"Lees de zin en kies de afbeelding", en:"Read the sentence and pick the picture", es:"Lee la frase y elige la imagen" },
+    s4TestS:  { fr:"8 sur 10 = badge Lecteur de phrases", nl:"8 op 10 = badge Zinnenlezer", en:"8 out of 10 = Sentence reader badge", es:"8 de 10 = insignia Lector de frases" },
+    s4Pass:   { fr:"Réussi ! Tu lis des phrases", nl:"Gelukt! Je leest zinnen", en:"Passed! You read sentences", es:"¡Aprobado! Lees frases" },
+    lvlSents: { fr:"phrases lues", nl:"zinnen gelezen", en:"sentences read", es:"frases leídas" },
+});
 
 Object.assign(DYNAMIC_I18N, {
     wTitle:  { fr:"Lire des mots", nl:"Woorden lezen", en:"Reading words", es:"Leer palabras" },
@@ -10117,7 +10337,7 @@ Object.assign(DYNAMIC_I18N, {
 //  Niveau 2 « Les mots »    : lire des mots (module 1), règles de lecture (module 2)
 //  Partagés : exercices du professeur et Coran. Chaque niveau a sa propre barre de progression.
 // ============================================================
-const LEVEL_TABS = { 1: ["learn", "harakat", "quiz", "games", "trace", "vocab"], 2: ["words", "rules", "themes"] };
+const LEVEL_TABS = { 1: ["learn", "harakat", "quiz", "games", "trace", "vocab"], 2: ["words", "rules", "themes", "sentences"] };
 const SHARED_TABS = ["exercises", "quran"];
 let _menuLevel = 1;
 const levelKey = () => `hourouf_level_${currentUser || "x"}`;
@@ -10134,9 +10354,9 @@ function renderLevelSwitch() {
     }
     sw.innerHTML = `
         <button id="lvl-btn-1" class="lvl-btn lvl-1 ${_menuLevel === 1 ? "on" : ""}" onclick="setMenuLevel(1)">
-            <span class="lvl-num">١</span><span class="lvl-txt">${bi2("الحروف", "lvl1")}</span></button>
+            <span class="lvl-num">1</span><span class="lvl-txt">${bi2("الحروف", "lvl1")}</span></button>
         <button id="lvl-btn-2" class="lvl-btn lvl-2 ${_menuLevel === 2 ? "on" : ""}" onclick="setMenuLevel(2)">
-            <span class="lvl-num">٢</span><span class="lvl-txt">${bi2("الكلمات", "lvl2")}</span></button>`;
+            <span class="lvl-num">2</span><span class="lvl-txt">${bi2("الكلمات", "lvl2")}</span></button>`;
 }
 function applyMenuLevel() {
     const menu = document.getElementById("screen-menu"); if (!menu) return;
@@ -10162,7 +10382,7 @@ window.setMenuLevel = (n) => {
 async function updateLevel2Progress() {
     const box = document.getElementById("lvl2-progress"); if (!box || _menuLevel !== 2 || !currentUser) return;
     let p = W.prog;
-    try { const d = await getStudentData(currentUser); p = Object.assign({ learned: [], best: 0, best2: 0, themes: {} }, d.words || {}); } catch (e) {}
+    try { const d = await getStudentData(currentUser); p = Object.assign({ learned: [], best: 0, best2: 0, best4: 0, themes: {} }, d.words || {}); } catch (e) {}
     const n3 = p.learned.filter(id => WORDS3.some(w => w.id === id)).length, th3 = Object.values(p.themes || {}).filter(v => v >= 8).length;
     const n1 = p.learned.filter(id => WORDS1.some(w => w.id === id)).length, n2 = p.learned.filter(id => WORDS2.some(w => w.id === id)).length;
     const card = (emoji, n, tot, ar, key, best) => `<div class="lvl2-card">
@@ -10173,13 +10393,14 @@ async function updateLevel2Progress() {
     box.innerHTML = `<div class="lvl2-cards">
         ${card("🧩", n1, WORDS1.length, "كلمة قرأتها", "lvlWords", `${p.best || 0} / 10`)}
         ${card("☀️🌙", n2, WORDS2.length, "كلمة بقواعدها", "lvlRules", `${p.best2 || 0} / 10`)}
-        ${card("🎨", n3, WORDS3.length, "كلمة من المواضيع", "lvlThemes", `${th3} / 7`)}</div>`;
+        ${card("🎨", n3, WORDS3.length, "كلمة من المواضيع", "lvlThemes", `${th3} / 7`)}
+        ${card("💬", p.learned.filter(id => sentById(id)).length, SENTS4.length, "جملة قرأتها", "lvlSents", `${p.best4 || 0} / 10`)}</div>`;
 }
 window.wordsTab = (m, btn) => { W.mod = m; window.switchTab("words", btn); };
 // Ouvrir un onglet de l'autre niveau (visite guidée, raccourci) bascule le niveau automatiquement
 const _switchTabLvl = window.switchTab;
 window.switchTab = (name, btn) => {
-    const lv = tabLevelOf(/tab-btn-(rules|themes)/.test(btn?.id || "") ? btn.id.replace("tab-btn-", "") : name);
+    const lv = tabLevelOf(/tab-btn-(rules|themes|sentences)/.test(btn?.id || "") ? btn.id.replace("tab-btn-", "") : name);
     if (lv && lv !== _menuLevel && currentRole === "student") { _menuLevel = lv; try { localStorage.setItem(levelKey(), String(lv)); } catch (e) {} applyMenuLevel(); }
     _switchTabLvl(name, btn);
 };
@@ -10225,7 +10446,7 @@ function levelRevisionHint() {
 }
 function levelPillHtml(id, data) {
     const n = data?.niveau === 2 ? 2 : 1;
-    return ` <button class="lvl-pill lvl-pill-${n}" onclick="setStudentLevel('${id}', ${n === 2 ? 1 : 2}, this)" title="${bi("غيّر المستوى", "lvlChange")}">${n === 2 ? "٢" : "١"} · ${bi(n === 2 ? "الكلمات" : "الحروف", n === 2 ? "lvl2" : "lvl1")}</button>`;
+    return ` <button class="lvl-pill lvl-pill-${n}" onclick="setStudentLevel('${id}', ${n === 2 ? 1 : 2}, this)" title="${bi("غيّر المستوى", "lvlChange")}">${n === 2 ? "2" : "1"} · ${bi(n === 2 ? "الكلمات" : "الحروف", n === 2 ? "lvl2" : "lvl1")}</button>`;
 }
 window.setStudentLevel = async (id, n, btn) => {
     const msg = n === 2 ? bi("فتح المستوى الثاني لهذا التلميذ؟", "lvlAskOpen") : bi("إرجاع هذا التلميذ إلى المستوى الأول؟", "lvlAskBack");
