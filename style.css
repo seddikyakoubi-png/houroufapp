@@ -3134,3 +3134,36 @@ body.board-on { overflow: hidden; }
     .s-word { font-size: 40px; } .s-slot, .s-pick { font-size: 28px; } .s-slot { min-width: 70px; min-height: 58px; }
     .s-tile b { font-size: 24px; } .w-word.s-big { font-size: 40px; } .s-pic { font-size: 52px; }
 }
+
+/* =====================================================================
+   ✍️ NIVEAU 2 · MODULE 5 — ÉCRIRE
+   ===================================================================== */
+#screen-menu #tab-btn-write { --tc: #2BB673; }
+.w5-box { min-width: min(100%, 360px); min-height: 104px; padding: 4px 20px; border-radius: 22px; border: 4px solid #e2ddff; background: #FBFAFF;
+    display: flex; align-items: center; justify-content: center; gap: 4px; direction: rtl; }
+.w5-box.ok { border-color: #2BB673; background: #EFFBF0; }
+.w5-box.bad { border-color: #F2677A; animation: shake .4s; }
+.w5-typed { font-family: 'Noto Naskh Arabic', serif; font-size: 66px; font-weight: 700; color: #2A2361; line-height: 1.4; }
+.w5-caret { width: 4px; height: 56px; border-radius: 2px; background: #A29BFE; animation: hkBlink 1s infinite; }
+.w5-box.ok .w5-caret { display: none; }
+.w5-dots { display: flex; gap: 8px; direction: rtl; }
+.w5-dots i { width: 14px; height: 14px; border-radius: 50%; background: #e6e1f7; }
+.w5-dots i.on { background: #A29BFE; }
+.w5-msg { min-height: 34px; font-size: 20px; font-weight: 800; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.w5-good { color: #2BB673; } .w5-bad { color: #C62828; }
+.w5-full { font-family: 'Noto Naskh Arabic', serif; font-size: 40px; color: #2A2361; }
+.w5-diff { font-family: 'Noto Naskh Arabic', serif; font-size: 40px; direction: rtl; }
+.w5-diff b { color: #2BB673; } .w5-diff s { color: #F2677A; text-decoration-thickness: 3px; }
+.w5-keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 10px; width: 100%; max-width: 620px; }
+.w5-key { font-family: 'Noto Naskh Arabic', serif; font-size: 40px; font-weight: 700; color: #2A2361; background: #fff; border: 3px solid #e2ddff;
+    border-radius: 18px; height: 76px; cursor: pointer; box-shadow: 0 4px 0 #e2ddff; line-height: 1; }
+.w5-key:active { transform: translateY(3px); box-shadow: 0 1px 0 #e2ddff; }
+.w5-key.hint { border-color: #F5A623; background: #FFF4DE; animation: hqPulse 1s infinite; }
+.w5-actions { display: flex; gap: 10px; align-items: center; justify-content: center; flex-wrap: wrap; }
+.w5-del { width: 90px; font-family: 'Tajawal', sans-serif; font-size: 30px; background: #FDECEC; border-color: #FFC9C9; box-shadow: 0 4px 0 #FFC9C9; }
+.w5-trace { width: 100%; max-width: 900px; border-radius: 22px; overflow: hidden; border: 3px dashed #d9d4ec; }
+.w5-trace canvas { display: block; width: 100%; height: auto; touch-action: none; cursor: crosshair; }
+@media (max-width: 560px) {
+    .w5-typed { font-size: 48px; } .w5-box { min-height: 84px; } .w5-key { font-size: 32px; height: 64px; }
+    .w5-keys { grid-template-columns: repeat(5, 1fr); gap: 7px; } .w5-full, .w5-diff { font-size: 32px; }
+}

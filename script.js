@@ -295,6 +295,7 @@ const FEATURE_I18N = {
     "tab-btn-words":      { emoji:"🧩", ar:"اقرأ الكلمات", fr:"Lire des mots", nl:"Woorden lezen", en:"Reading words", es:"Leer palabras" },
     "btn-board":          { emoji:"🖥️", ar:"السبّورة", fr:"Tableau", nl:"Digibord", en:"Board", es:"Pizarra" },
     "tab-btn-themes":     { emoji:"🎨", ar:"مفردات حسب المواضيع", fr:"Vocabulaire par thèmes", nl:"Woordenschat per thema", en:"Vocabulary by theme", es:"Vocabulario por temas" },
+    "tab-btn-write":      { emoji:"✍️", ar:"أكتب", fr:"Écrire", nl:"Schrijven", en:"Writing", es:"Escribir" },
     "tab-btn-sentences":  { emoji:"💬", ar:"جمل قصيرة", fr:"Petites phrases", nl:"Korte zinnen", en:"Short sentences", es:"Frases cortas" },
     "tab-btn-rules":      { emoji:"☀️", ar:"قواعد القراءة", fr:"Règles de lecture", nl:"Leesregels", en:"Reading rules", es:"Reglas de lectura" },
     "tab-btn-vocab":      { emoji:"🗂️", ar:"مفردات", fr:"Vocabulaire",      nl:"Woordenschat",     en:"Vocabulary",  es:"Vocabulario" },
@@ -4188,6 +4189,7 @@ const GAME_BADGES = [
     { id:"words10", e:"🧩", ar:"10 كلمات", tr:{ fr:"10 mots lus", nl:"10 woorden gelezen", en:"10 words read", es:"10 palabras leídas" }, t:g => (g.c.wordsRead || 0) >= 10 },
     { id:"themes7", e:"🎨", ar:"المواضيع السبعة", tr:{ fr:"Les 7 thèmes", nl:"De 7 thema's", en:"The 7 themes", es:"Los 7 temas" }, t:g => !!g.c.themesAll },
     { id:"alTest", e:"🌗", ar:"الشمس والقمر", tr:{ fr:"Soleil et lune", nl:"Zon en maan", en:"Sun and moon", es:"Sol y luna" }, t:g => !!g.c.alTestOk },
+    { id:"writeTest", e:"✍️", ar:"الكاتب الصغير", tr:{ fr:"Petit écrivain", nl:"Kleine schrijver", en:"Little writer", es:"Pequeño escritor" }, t:g => !!g.c.writeTestOk },
     { id:"sentTest", e:"💬", ar:"قارئ الجمل", tr:{ fr:"Lecteur de phrases", nl:"Zinnenlezer", en:"Sentence reader", es:"Lector de frases" }, t:g => !!g.c.sentTestOk },
     { id:"wordsTest", e:"📖", ar:"قارئ الكلمات", tr:{ fr:"Lecteur de mots", nl:"Woordenlezer", en:"Word reader", es:"Lector de palabras" }, t:g => !!g.c.wordTestOk },
     { id:"games10", e:"🎮", ar:"10 ألعاب", tr:{ fr:"10 jeux terminés", nl:"10 spellen gespeeld", en:"10 games finished", es:"10 juegos terminados" }, t:g => (g.c.games || 0) >= 10 },
@@ -4292,6 +4294,7 @@ function gameEvent(type, info = {}) {
         case "wordRight": xp = Math.max(0, Math.min(2, 60 - (g.dayWords || 0))); g.dayWords = (g.dayWords || 0) + xp; break;
         case "themeTest": g.c.themeTests = (g.c.themeTests || 0) + 1; xp = info.pass ? 20 : 5; if (info.pass) gameSound("win"); if (info.all) g.c.themesAll = 1; break;
         case "alTest":    g.c.alTests = (g.c.alTests || 0) + 1; xp = info.pass ? 20 : 5; if (info.pass) { g.c.alTestOk = 1; gameSound("win"); } break;
+        case "writeTest": g.c.writeTests = (g.c.writeTests || 0) + 1; xp = info.pass ? 20 : 5; if (info.pass) { g.c.writeTestOk = 1; gameSound("win"); } break;
         case "sentTest":  g.c.sentTests = (g.c.sentTests || 0) + 1; xp = info.pass ? 20 : 5; if (info.pass) { g.c.sentTestOk = 1; gameSound("win"); } break;
         case "wordTest":  g.c.wordTests = (g.c.wordTests || 0) + 1; xp = info.pass ? 20 : 5; if (info.pass) { g.c.wordTestOk = 1; gameSound("win"); } break;
         // 🎮 Mini-jeux (ballons, memory) : plafond quotidien pour garder l'équilibre avec l'apprentissage
@@ -9751,7 +9754,7 @@ const WORD_GROUPS3 = [
     { g:"body", e:"🧍", ar:"الجسم",   tr:{ fr:"Le corps", nl:"Het lichaam", en:"The body", es:"El cuerpo" } },
     { g:"food", e:"🍎", ar:"الطعام",  tr:{ fr:"Les aliments", nl:"Het eten", en:"Food", es:"La comida" } },
 ];
-const wList = (m = W.mod) => m === 4 ? SENTS4 : m === 3 ? WORDS3 : m === 2 ? WORDS2 : WORDS1;
+const wList = (m = W.mod) => m === 5 ? WORDS5 : m === 4 ? SENTS4 : m === 3 ? WORDS3 : m === 2 ? WORDS2 : WORDS1;
 const wordById = id => WORDS1.find(w => w.id === id) || WORDS2.find(w => w.id === id) || WORDS3.find(w => w.id === id);
 // Le mot avec la règle mise en couleur : ل muet en gris (solaire), ل prononcé en vert (lunaire), ة ء ى en orange
 function wordRuleHtml(w) {
@@ -9799,7 +9802,7 @@ function wordPlay(id) {
 }
 window.wordPlay = wordPlay;
 async function wordsLoad() {
-    try { const d = await getStudentData(currentUser); W.prog = Object.assign({ learned: [], best: 0, best2: 0, best4: 0, themes: {} }, d.words || {}); W.prog.themes = W.prog.themes || {}; }
+    try { const d = await getStudentData(currentUser); W.prog = Object.assign({ learned: [], best: 0, best2: 0, best4: 0, best5: 0, written: [], themes: {} }, d.words || {}); W.prog.themes = W.prog.themes || {}; }
     catch (e) { W.prog = { learned: [], best: 0 }; }
 }
 async function wordsSave() {
@@ -9815,6 +9818,7 @@ async function wordsHome() {
     await wordsLoad();
     const L = wList(), n = W.prog.learned.filter(id => L.some(w => w.id === id)).length;
     const tabs = "";
+    if (W.mod === 5) return writeHome(el);
     if (W.mod === 4) return sentHome(el);
     if (W.mod === 3) {
         const th = W.prog.themes || {}, okN = WORD_GROUPS3.filter(g => (th[g.g] || 0) >= 8).length;
@@ -10044,12 +10048,15 @@ window.wordsAnswer = (id) => {
 };
 async function wordsEnd(title, score, total) {
     wordsStop();
-    const q = W.q, pass = q.test && score >= 8;
+    const q = W.q, pass = q.test && score >= (q.mode === "dict" ? 7 : 8);   // ✍️ écrire : 7 sur 10 suffisent
     if (q.test && q.mode === "pic") {
         W.prog.themes = W.prog.themes || {};
         if (score > (W.prog.themes[q.theme] || 0)) { W.prog.themes[q.theme] = score; await wordsSave(); }
         const all = WORD_GROUPS3.every(g => (W.prog.themes[g.g] || 0) >= 8);
         gameEvent("themeTest", { pass, all });
+    } else if (q.test && q.mode === "dict") {
+        if (score > (W.prog.best5 || 0)) { W.prog.best5 = score; await wordsSave(); }
+        gameEvent("writeTest", { pass });
     } else if (q.test && q.mode === "order") {
         if (score > (W.prog.best4 || 0)) { W.prog.best4 = score; await wordsSave(); }
         gameEvent("sentTest", { pass });
@@ -10065,9 +10072,9 @@ async function wordsEnd(title, score, total) {
         <div class="ge-emoji">${pass ? "🏅" : score >= total * .7 ? "🌟" : "💪"}</div>
         <h2>${title}</h2>
         <p class="ge-score" dir="ltr">${score} / ${total}</p>
-        ${q.test ? `<p class="ge-cap">${pass ? (q.mode === "order" ? biH("نجحت! أنت تقرأ الجمل", "s4Pass") : q.mode === "pic" ? biH("نجحت في هذا الموضوع!", "w3Pass") : q.mode === "sort" ? biH("نجحت! تعرف الشمسية والقمرية", "w2Pass") : biH("نجحت! أنت قارئ كلمات", "wPass")) : biH("تحتاج 8 من 10 — حاول مرّة أخرى", "wRetry")}</p>` : ""}
+        ${q.test ? `<p class="ge-cap">${pass ? (q.mode === "dict" ? biH("نجحت! أنت تكتب الكلمات", "w5Pass") : q.mode === "order" ? biH("نجحت! أنت تقرأ الجمل", "s4Pass") : q.mode === "pic" ? biH("نجحت في هذا الموضوع!", "w3Pass") : q.mode === "sort" ? biH("نجحت! تعرف الشمسية والقمرية", "w2Pass") : biH("نجحت! أنت قارئ كلمات", "wPass")) : biH("تحتاج 8 من 10 — حاول مرّة أخرى", "wRetry")}</p>` : ""}
         <div class="ge-btns">
-            <button class="gc-play" onclick="${q.mode === "order" ? `sentOrderStart(${!!q.test})` : q.mode === "spic" ? "sentPicStart()" : q.theme ? `wordsThemeGo('${q.mode === "pic" ? (q.test ? "test" : "pic") : "hear"}','${q.theme}')` : q.mode === "sort" ? `wordsSortStart(${!!q.test})` : q.test ? "wordsHearStart(true)" : q.mode === "build" ? "wordsBuildStart()" : "wordsHearStart(false)"}">🔁 ${biH("مرّة أخرى", "gAgain")}</button>
+            <button class="gc-play" onclick="${q.mode === "dict" ? `w5DictStart(${!!q.test}, ${q.src || 0})` : q.mode === "order" ? `sentOrderStart(${!!q.test})` : q.mode === "spic" ? "sentPicStart()" : q.theme ? `wordsThemeGo('${q.mode === "pic" ? (q.test ? "test" : "pic") : "hear"}','${q.theme}')` : q.mode === "sort" ? `wordsSortStart(${!!q.test})` : q.test ? "wordsHearStart(true)" : q.mode === "build" ? "wordsBuildStart()" : "wordsHearStart(false)"}">🔁 ${biH("مرّة أخرى", "gAgain")}</button>
             <button class="gc-play gc-hard" onclick="wordsHome()">🏠</button>
         </div></div>`;
     if (pass || score === total) gameConfetti?.();
@@ -10285,6 +10292,208 @@ Object.assign(DYNAMIC_I18N, {
     lvlSents: { fr:"phrases lues", nl:"zinnen gelezen", en:"sentences read", es:"frases leídas" },
 });
 
+// ============================================================
+//  ✍️ NIVEAU 2 · MODULE 5 — ÉCRIRE
+//  Les mots des modules 1 et 3 (110 mots, mêmes sons sons/mots/…)
+//  Activités : dictée avec un clavier arabe simplifié (les lettres du mot + des lettres
+//  qui leur ressemblent), tracé de mots entiers, petit test (10 mots, 7 bien écrits = badge ✍️)
+// ============================================================
+const WORDS5 = [...WORDS1, ...WORDS3];
+const W5_STRIP = t => t.replace(/[\u064B-\u0652\u0670\u0640\u200D]/g, "");
+const W5_ALPHA = "ءآأإابتةثجحخدذرزسشصضطظعغفقكلمنهوي";
+// Lettres faciles à confondre : elles servent de « pièges » sur le clavier
+const W5_TWINS = { "ب":"تثن", "ت":"بثن", "ث":"بت", "ن":"بتي", "ي":"نب", "ج":"حخ", "ح":"جخ", "خ":"جح", "د":"ذر", "ذ":"دز",
+    "ر":"زد", "ز":"رذ", "س":"شص", "ش":"سث", "ص":"ضس", "ض":"صظ", "ط":"ظت", "ظ":"طض", "ع":"غء", "غ":"عف", "ف":"قغ", "ق":"فك",
+    "ك":"قل", "ل":"كا", "م":"نه", "ه":"ةم", "ة":"هت", "و":"ر", "ا":"لأ", "أ":"اإ", "إ":"أا", "آ":"اأ", "ء":"أع" };
+function w5Keys(word) {
+    const letters = [...new Set([...W5_STRIP(word)])];
+    const pool = new Set(letters);
+    letters.forEach(l => [...(W5_TWINS[l] || "")].forEach(t => { if (pool.size < Math.max(10, letters.length + 4)) pool.add(t); }));
+    const rest = shuffle([...W5_ALPHA].filter(c => !pool.has(c) && !"ءآإ".includes(c)));
+    while (pool.size < Math.max(10, letters.length + 4) && rest.length) pool.add(rest.pop());
+    return [...pool].sort((a, b) => W5_ALPHA.indexOf(a) - W5_ALPHA.indexOf(b));
+}
+
+function writeHome(el) {
+    const n = (W.prog.written || []).length;
+    el.innerHTML = `
+    <div class="games-head"><h2>✍️ ${biH("أكتب", "w5Title")}</h2><p>${biH("أسمع الكلمة وأكتبها", "w5Sub")}</p></div>
+    <div class="w-prog"><div class="w-prog-bar"><span style="width:${Math.round(n / WORDS5.length * 100)}%"></span></div><b dir="ltr">${n} / ${WORDS5.length}</b></div>
+    <div class="games-list">
+        <div class="game-card w-c1"><div class="gc-art">⌨️<span>بَاب</span></div><h3>${biH("الإملاء", "w5Dict")}</h3><p>${biH("أسمع الكلمة وأكتبها بالحروف", "w5DictS")}</p>
+            <div class="gc-levels"><button class="gc-play" onclick="w5DictStart(false, 1)">🧩 ${biH("كلمات قصيرة", "w5Short")}</button><button class="gc-play gc-hard" onclick="w5DictStart(false, 3)">🎨 ${biH("المواضيع", "w5Themes")}</button></div></div>
+        <div class="game-card w-c2"><div class="gc-art">✏️<span>قَلَم</span></div><h3>${biH("أتتبّع الكلمة", "w5Trace")}</h3><p>${biH("أكتب الكلمة كلّها بإصبعي", "w5TraceS")}</p><button class="gc-play" onclick="w5TraceOpen(0)">▶</button></div>
+        <div class="game-card w-c4"><div class="gc-art">🏅<span dir="ltr">${W.prog.best5 || 0}/10</span></div><h3>${biH("الاختبار الصغير", "wTest")}</h3><p>${biH("7 من 10 = وسام الكاتب الصغير", "w5TestS")}</p><button class="gc-play" onclick="w5DictStart(true)">▶</button></div>
+    </div>`;
+}
+
+// --- ⌨️ Dictée ---
+window.w5DictStart = (test, mod) => {
+    const src = test ? WORDS5 : mod === 3 ? WORDS3 : WORDS1;
+    W.q = { mode: "dict", mod: 5, test, src: mod || 0, round: 0, total: test ? 10 : 8, score: 0, list: shuffle([...src]).slice(0, test ? 10 : 8) };
+    w5DictRound();
+};
+function w5DictRound() {
+    wordsStop();
+    const q = W.q;
+    if (q.round >= q.total) return wordsEnd(q.test ? `🏅 ${biH("الاختبار الصغير", "wTest")}` : `⌨️ ${biH("الإملاء", "w5Dict")}`, q.score, q.total);
+    const w = q.list[q.round], target = W5_STRIP(w.ar);
+    q.cur = { w, target, typed: "", tries: 0, hint: false, done: false };
+    document.getElementById("words-root").innerHTML = wTop(`${q.test ? "🏅" : "⌨️"} <span dir="ltr">${q.round + 1} / ${q.total}</span>`) + `
+        <div class="w-card">
+            <div class="w-emoji big">${w.e}</div>
+            <button class="bal-listen" onclick="wordPlay('${w.id}')">🔊 ${biH("استمع", "wListen")}</button>
+            <div class="w5-box" id="w5-box"><span id="w5-typed" class="w5-typed"></span><span class="w5-caret"></span></div>
+            <div class="w5-dots" id="w5-dots">${[...target].map(() => "<i></i>").join("")}</div>
+            <div class="w5-msg" id="w5-msg"></div>
+            <div class="w5-keys" dir="rtl">${w5Keys(w.ar).map(k => `<button class="w5-key" data-k="${k}" onclick="w5Type('${k}')">${k}</button>`).join("")}</div>
+            <div class="w5-actions">
+                <button class="w5-key w5-del" onclick="w5Del()" aria-label="effacer">⌫</button>
+                ${q.test ? "" : `<button class="hk-btn" onclick="w5Hint()">💡 ${biH("مساعدة", "w5Hint")}</button>`}
+                <button class="gc-play" id="w5-check" onclick="w5Check()">✔️ ${biH("تحقّق", "w5Check")}</button>
+            </div>
+        </div>`;
+    W.timers.push(setTimeout(() => wordPlay(w.id), 400));
+}
+function w5Show() {
+    const c = W.q.cur;
+    document.getElementById("w5-typed").textContent = c.typed;
+    document.querySelectorAll("#w5-dots i").forEach((d, i) => d.classList.toggle("on", i < [...c.typed].length));
+    document.getElementById("w5-msg").innerHTML = "";
+    document.getElementById("w5-box").classList.remove("bad");
+    document.querySelectorAll(".w5-key.hint").forEach(k => k.classList.remove("hint"));
+}
+window.w5Type = (k) => {
+    const c = W.q?.cur; if (!c || c.done) return;
+    if ([...c.typed].length >= [...c.target].length + 2) return;
+    c.typed += k; w5Show();
+};
+window.w5Del = () => { const c = W.q?.cur; if (!c || c.done) return; c.typed = [...c.typed].slice(0, -1).join(""); w5Show(); };
+// 💡 La lettre suivante s'allume sur le clavier (après avoir effacé ce qui est faux)
+window.w5Hint = () => {
+    const c = W.q?.cur; if (!c || c.done) return;
+    const t = [...c.target], ty = [...c.typed];
+    let ok = 0; while (ok < ty.length && ty[ok] === t[ok]) ok++;
+    c.typed = ty.slice(0, ok).join(""); w5Show();
+    c.hint = true;
+    if (ok < t.length) document.querySelector(`.w5-key[data-k="${t[ok]}"]`)?.classList.add("hint");
+};
+window.w5Check = () => {
+    const q = W.q, c = q.cur; if (!c || c.done) return;
+    if (!c.typed) return;
+    c.tries++;
+    const right = c.typed === c.target;
+    const msg = document.getElementById("w5-msg");
+    if (right) {
+        c.done = true;
+        if (q.test ? c.tries === 1 : !c.hint && c.tries <= 2) q.score++;
+        W.prog.written = W.prog.written || [];
+        if (!W.prog.written.includes(c.w.id)) { W.prog.written.push(c.w.id); wordsSave(); }
+        if (!q.test) gameEvent("wordRight");
+        gameSound("ok");
+        document.getElementById("w5-box").classList.add("ok");
+        msg.innerHTML = `<span class="w5-good">🌟 ${biH("أحسنت!", "w5Good")}</span> <b class="w5-full">${c.w.ar}</b>`;
+        W.timers.push(setTimeout(() => wordPlay(c.w.id), 250));
+        wordAfter(() => { q.round++; w5DictRound(); }, 2000);
+        return;
+    }
+    gameSound("no");
+    document.getElementById("w5-box").classList.add("bad");
+    // On montre où est l'erreur : les lettres justes en vert, la première fausse en rouge
+    const t = [...c.target], ty = [...c.typed];
+    let ok = 0; while (ok < ty.length && ty[ok] === t[ok]) ok++;
+    if (q.test || c.tries >= 3) {
+        c.done = true;
+        msg.innerHTML = `<span class="w5-bad">${biH("الكلمة الصحيحة", "w5Answer")}</span> <b class="w5-full">${c.w.ar}</b>`;
+        W.timers.push(setTimeout(() => wordPlay(c.w.id), 250));
+        wordAfter(() => { q.round++; w5DictRound(); }, 2600);
+    } else {
+        msg.innerHTML = `<span class="w5-bad">${biH("حاول مرّة أخرى", "w5Again")}</span> <span class="w5-diff"><b>${ty.slice(0, ok).join("")}</b><s>${ty.slice(ok).join("")}</s></span>`;
+    }
+};
+
+// --- ✏️ Tracer des mots entiers ---
+const W5_TRACE = WORDS1;
+window.w5TraceOpen = (i) => {
+    wordsStop();
+    W.idx = (i + W5_TRACE.length) % W5_TRACE.length;
+    const w = W5_TRACE[W.idx];
+    document.getElementById("words-root").innerHTML = wTop(`✏️ ${biH("أتتبّع الكلمة", "w5Trace")}`) + `
+        <div class="w-card">
+            <div class="w-btns"><span class="w-emoji">${w.e}</span><button class="bal-listen" onclick="wordPlay('${w.id}')">🔊 ${biH("استمع", "wListen")}</button></div>
+            <div class="w5-trace"><canvas id="w5-canvas" width="900" height="420"></canvas></div>
+            <div class="w-btns">
+                <button class="hk-btn" onclick="w5TraceClear()">🗑️ ${biH("امسح", "w5Clear")}</button>
+                <button class="gc-play" onclick="w5TraceDone()">✅ ${biH("كتبتها!", "w5Wrote")}</button>
+            </div>
+            <div class="w-nav">
+                <button class="bal-back" onclick="w5TraceOpen(W.idx + 1)">➡</button>
+                <span dir="ltr">${W.idx + 1} / ${W5_TRACE.length}</span>
+                <button class="bal-back" onclick="w5TraceOpen(W.idx - 1)">⬅</button>
+            </div>
+        </div>`;
+    w5TraceSetup(w);
+    W.timers.push(setTimeout(() => wordPlay(w.id), 300));
+};
+function w5TraceGuide(ctx, w) {
+    const cv = ctx.canvas;
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, cv.width, cv.height);
+    // Lignes du cahier
+    ctx.strokeStyle = "#E6E1F7"; ctx.lineWidth = 3;
+    [150, 300].forEach(y => { ctx.beginPath(); ctx.moveTo(30, y); ctx.lineTo(cv.width - 30, y); ctx.stroke(); });
+    // Le mot-guide en gris très clair (sans les voyelles, pour suivre les lettres)
+    ctx.fillStyle = "#D9D4EC"; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic"; ctx.direction = "rtl";
+    let size = 260; ctx.font = `700 ${size}px 'Noto Naskh Arabic', serif`;
+    while (ctx.measureText(W5_STRIP(w.ar)).width > cv.width - 80 && size > 120) { size -= 10; ctx.font = `700 ${size}px 'Noto Naskh Arabic', serif`; }
+    ctx.fillText(W5_STRIP(w.ar), cv.width / 2, 300);
+}
+function w5TraceSetup(w) {
+    const cv = document.getElementById("w5-canvas"); if (!cv) return;
+    const ctx = cv.getContext("2d");
+    const draw = () => w5TraceGuide(ctx, w);
+    draw(); document.fonts?.ready?.then(draw);
+    let down = false, last = null, ink = 0;
+    const pos = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * cv.width / r.width, y: (e.clientY - r.top) * cv.height / r.height }; };
+    cv.onpointerdown = e => { down = true; last = pos(e); cv.setPointerCapture?.(e.pointerId); };
+    cv.onpointermove = e => {
+        if (!down) return;
+        const p = pos(e);
+        ctx.strokeStyle = "#3D348B"; ctx.lineWidth = 16; ctx.lineCap = "round"; ctx.lineJoin = "round";
+        ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+        ink += Math.hypot(p.x - last.x, p.y - last.y); last = p;
+    };
+    cv.onpointerup = cv.onpointercancel = () => { down = false; };
+    W.trace = { draw, ink: () => ink, reset: () => { ink = 0; } };
+}
+window.w5TraceClear = () => { W.trace?.draw(); W.trace?.reset(); };
+window.w5TraceDone = () => {
+    if (!W.trace || W.trace.ink() < 150) { gameSound("no"); return; }
+    gameEvent("wordRight"); gameSound("ok"); gameConfetti?.();
+    wordAfter(() => w5TraceOpen(W.idx + 1), 900);
+};
+
+Object.assign(DYNAMIC_I18N, {
+    w5Title:  { fr:"Écrire", nl:"Schrijven", en:"Writing", es:"Escribir" },
+    w5Sub:    { fr:"J'entends le mot et je l'écris", nl:"Ik hoor het woord en schrijf het", en:"I hear the word and write it", es:"Oigo la palabra y la escribo" },
+    w5Dict:   { fr:"La dictée", nl:"Het dictee", en:"Dictation", es:"El dictado" },
+    w5DictS:  { fr:"Écoute le mot et écris-le avec les lettres", nl:"Luister naar het woord en schrijf het met de letters", en:"Listen to the word and write it with the letters", es:"Escucha la palabra y escríbela con las letras" },
+    w5Short:  { fr:"Mots courts", nl:"Korte woorden", en:"Short words", es:"Palabras cortas" },
+    w5Themes: { fr:"Les thèmes", nl:"De thema's", en:"The themes", es:"Los temas" },
+    w5Trace:  { fr:"Je trace le mot", nl:"Ik schrijf het woord na", en:"I trace the word", es:"Trazo la palabra" },
+    w5TraceS: { fr:"J'écris tout le mot avec mon doigt", nl:"Ik schrijf het hele woord met mijn vinger", en:"I write the whole word with my finger", es:"Escribo toda la palabra con el dedo" },
+    w5TestS:  { fr:"7 sur 10 = badge Petit écrivain", nl:"7 op 10 = badge Kleine schrijver", en:"7 out of 10 = Little writer badge", es:"7 de 10 = insignia Pequeño escritor" },
+    w5Hint:   { fr:"Aide", nl:"Hulp", en:"Help", es:"Ayuda" },
+    w5Check:  { fr:"Vérifier", nl:"Controleren", en:"Check", es:"Comprobar" },
+    w5Good:   { fr:"Bravo !", nl:"Goed zo!", en:"Well done!", es:"¡Muy bien!" },
+    w5Again:  { fr:"Essaie encore", nl:"Probeer opnieuw", en:"Try again", es:"Inténtalo otra vez" },
+    w5Answer: { fr:"Le bon mot", nl:"Het juiste woord", en:"The right word", es:"La palabra correcta" },
+    w5Clear:  { fr:"Effacer", nl:"Wissen", en:"Clear", es:"Borrar" },
+    w5Wrote:  { fr:"Je l'ai écrit !", nl:"Ik heb het geschreven!", en:"I wrote it!", es:"¡La escribí!" },
+    w5Pass:   { fr:"Réussi ! Tu sais écrire des mots", nl:"Gelukt! Je kunt woorden schrijven", en:"Passed! You can write words", es:"¡Aprobado! Sabes escribir palabras" },
+    lvlWrite: { fr:"mots écrits", nl:"woorden geschreven", en:"words written", es:"palabras escritas" },
+});
+
 Object.assign(DYNAMIC_I18N, {
     wTitle:  { fr:"Lire des mots", nl:"Woorden lezen", en:"Reading words", es:"Leer palabras" },
     wSub:    { fr:"Des lettres aux mots", nl:"Van letters naar woorden", en:"From letters to words", es:"De las letras a las palabras" },
@@ -10337,7 +10546,7 @@ Object.assign(DYNAMIC_I18N, {
 //  Niveau 2 « Les mots »    : lire des mots (module 1), règles de lecture (module 2)
 //  Partagés : exercices du professeur et Coran. Chaque niveau a sa propre barre de progression.
 // ============================================================
-const LEVEL_TABS = { 1: ["learn", "harakat", "quiz", "games", "trace", "vocab"], 2: ["words", "rules", "themes", "sentences"] };
+const LEVEL_TABS = { 1: ["learn", "harakat", "quiz", "games", "trace", "vocab"], 2: ["words", "rules", "themes", "sentences", "write"] };
 const SHARED_TABS = ["exercises", "quran"];
 let _menuLevel = 1;
 const levelKey = () => `hourouf_level_${currentUser || "x"}`;
@@ -10382,7 +10591,7 @@ window.setMenuLevel = (n) => {
 async function updateLevel2Progress() {
     const box = document.getElementById("lvl2-progress"); if (!box || _menuLevel !== 2 || !currentUser) return;
     let p = W.prog;
-    try { const d = await getStudentData(currentUser); p = Object.assign({ learned: [], best: 0, best2: 0, best4: 0, themes: {} }, d.words || {}); } catch (e) {}
+    try { const d = await getStudentData(currentUser); p = Object.assign({ learned: [], best: 0, best2: 0, best4: 0, best5: 0, written: [], themes: {} }, d.words || {}); } catch (e) {}
     const n3 = p.learned.filter(id => WORDS3.some(w => w.id === id)).length, th3 = Object.values(p.themes || {}).filter(v => v >= 8).length;
     const n1 = p.learned.filter(id => WORDS1.some(w => w.id === id)).length, n2 = p.learned.filter(id => WORDS2.some(w => w.id === id)).length;
     const card = (emoji, n, tot, ar, key, best) => `<div class="lvl2-card">
@@ -10394,13 +10603,14 @@ async function updateLevel2Progress() {
         ${card("🧩", n1, WORDS1.length, "كلمة قرأتها", "lvlWords", `${p.best || 0} / 10`)}
         ${card("☀️🌙", n2, WORDS2.length, "كلمة بقواعدها", "lvlRules", `${p.best2 || 0} / 10`)}
         ${card("🎨", n3, WORDS3.length, "كلمة من المواضيع", "lvlThemes", `${th3} / 7`)}
-        ${card("💬", p.learned.filter(id => sentById(id)).length, SENTS4.length, "جملة قرأتها", "lvlSents", `${p.best4 || 0} / 10`)}</div>`;
+        ${card("💬", p.learned.filter(id => sentById(id)).length, SENTS4.length, "جملة قرأتها", "lvlSents", `${p.best4 || 0} / 10`)}
+        ${card("✍️", (p.written || []).length, WORDS5.length, "كلمة كتبتها", "lvlWrite", `${p.best5 || 0} / 10`)}</div>`;
 }
 window.wordsTab = (m, btn) => { W.mod = m; window.switchTab("words", btn); };
 // Ouvrir un onglet de l'autre niveau (visite guidée, raccourci) bascule le niveau automatiquement
 const _switchTabLvl = window.switchTab;
 window.switchTab = (name, btn) => {
-    const lv = tabLevelOf(/tab-btn-(rules|themes|sentences)/.test(btn?.id || "") ? btn.id.replace("tab-btn-", "") : name);
+    const lv = tabLevelOf(/tab-btn-(rules|themes|sentences|write)/.test(btn?.id || "") ? btn.id.replace("tab-btn-", "") : name);
     if (lv && lv !== _menuLevel && currentRole === "student") { _menuLevel = lv; try { localStorage.setItem(levelKey(), String(lv)); } catch (e) {} applyMenuLevel(); }
     _switchTabLvl(name, btn);
 };
